@@ -7,7 +7,6 @@ frappe.ui.form.on("Report Dashboard", {
 // 	},
 download(frm){
     if (frm.doc.reports == 'Sales Register') {
-=
         var path = "ir.ir.doctype.report_dashboard.report_dashboard.download_sales_register_report"
         var args = 'from_date=%(from_date)s&to_date=%(to_date)s'
     }

@@ -115,8 +115,8 @@ def compoff_for_ot(doc,method):
 def attendance_correction():
 	checkin = frappe.db.sql("""
     UPDATE `tabAttendance`
-    SET late_entry = 0,custom_late_entry_time=Null
-    WHERE name = 'HR-ATT-2025-15086'
+    SET docstatus = 0
+    WHERE name = "HR-ATT-2025-50533"
 """, as_dict=True)
     # value=frappe.db.get_value("Salary Slip",{"name":"Sal Slip/S1476/00008"},["gross_pay"])
     # print(value * 0.0075)

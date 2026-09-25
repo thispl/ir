@@ -32,6 +32,7 @@ frappe.ui.form.on("Regularize", {
 		}
 	},
 	attendance_date(frm){
+		if(frm.doc.employee && frm.doc.attendance_date && frm.doc.name){
 		frappe.call({
 			method: 'ir.ir.doctype.regularize.regularize.validate_regularize_duplication',
 			args:{
@@ -47,7 +48,15 @@ frappe.ui.form.on("Regularize", {
 		}
 
 		})
-		if(frm.doc.employment_type =="Agency"){
+	}
+			frm.set_value('attendance_marked','')
+			frm.set_value('attendance_shift','')
+			frm.set_value('first_in_time','')
+			frm.set_value('last_out_time','')
+			frm.set_value('corrected_shift','')
+			frm.set_value('extra_time','')
+			frm.set_value('corrected_in','')
+			frm.set_value('corrected_out','')
 			frappe.call({
 				method:'ir.ir.doctype.regularize.regularize.get_assigned_shift_details',
 				args:{
@@ -98,7 +107,7 @@ frappe.ui.form.on("Regularize", {
 				},
 				
 			})
-		}
+		
 	},
 	
 });

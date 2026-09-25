@@ -211,8 +211,8 @@ def get_columns(earning_types, ded_types):
 	]
 
 	# Define the order of earnings and deductions
-	ordered_earnings = ["Agency Basic","Stipend", "Agency DA", "Agency Special Allowance","OT","Attendance Bonus"]
-	ordered_deductions = ["Agency PF", "Agency ESI","Canteen"]
+	ordered_earnings = ["Agency Basic","Stipend", "Agency DA", "Agency Special Allowance","Over Time","Attendance Bonus","Insurance"]
+	ordered_deductions = ["Agency PF", "Agency ESI","Canteen","Assessment Fee"]
 
 	# Add earnings in the specified order if they exist in earning_types
 	for earning in ordered_earnings:

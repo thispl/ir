@@ -196,7 +196,7 @@ def get_data(args):
             FROM `tabAttendance`
             WHERE attendance_date BETWEEN %s AND %s
             AND docstatus != 2 AND employee = %s
-            AND status = 'Present'
+            AND status IN ('Present', 'Half Day')
         """, (args["from_date"], args["to_date"], emp_id), as_dict=True)[0].get("present_days", 0)
 
         paid_days = frappe.db.sql(""" 
@@ -207,6 +207,7 @@ def get_data(args):
             AND status = 'On Leave' AND leave_type != 'Leave Without Pay'
         """, (args["from_date"], args["to_date"], emp_id), as_dict=True)[0].get("paid_days", 0)
 
+        
         holidays = frappe.db.sql(""" 
             SELECT holiday_date
             FROM `tabHoliday`
@@ -254,5 +255,19 @@ def get_employees(from_date):
         WHERE custom_normal_employee = 1 AND status = 'Left' 
         AND relieving_date >= %s
     """, (from_date), as_dict=True)
+    
+    abscond_employees = frappe.db.sql(""" 
+        SELECT name, employee_name, payroll_cost_center, bank_ac_no, custom_production_incentive
+        FROM `tabEmployee`
+        WHERE custom_normal_employee = 1 AND status = 'Abscond' 
+        AND relieving_date >= %s
+    """, (from_date), as_dict=True)
+    
+    retired_employees = frappe.db.sql(""" 
+        SELECT name, employee_name, payroll_cost_center, bank_ac_no, custom_production_incentive
+        FROM `tabEmployee`
+        WHERE custom_normal_employee = 1 AND status = 'Retired' 
+        AND relieving_date >= %s
+    """, (from_date), as_dict=True)
 
-    return active_employees + left_employees
+    return active_employees + left_employees + abscond_employees + retired_employees

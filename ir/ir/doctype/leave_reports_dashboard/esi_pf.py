@@ -78,28 +78,19 @@ def make_xlsx(from_date, to_date):
 
         # Get Basic Salary and PF Deduction amounts
         basic_salary = next((earning['amount'] for earning in earnings if earning['salary_component'] == 'Basic'), 0)
-        pf_deduction = next((earning['amount'] for earning in earnings if earning['salary_component'] == 'Deduction PF'), 0)
-        if basic_salary >= 15000:
+        pf_deduction = next((earning['amount'] for earning in earnings if earning['salary_component'] == 'EPF'), 0)
+        if slip.gross_pay >= 21000:
             basic = 15000
         else:
             basic = basic_salary
-        eps_and_epf = basic * 8.33 / 100 if not custom_not_applicable_for_pension else 0
-        # if eps_and_epf == 0:
-        #     pf_deduction = basic * 12 / 100
-        # else:
-        #     pf_deduction = basic* 3.67 / 100
-        # Cap Basic Salary at 15,000
+        eps_and_epf = basic * 3.67 / 100 if not custom_not_applicable_for_pension else basic_salary * 12/100
+       
         capped_basic_salary = basic
         
-        # Calculate EPS Wages based on custom_not_applicable_for_pension
         eps_wages = 0 if custom_not_applicable_for_pension == 1 else capped_basic_salary
 
-        eps_contribution_remitted = capped_basic_salary * 0.0833
-        # if custom_not_applicable_for_pension == 0:
-        #     eps_and_epf = capped_basic_salary * 3.67 / 100
-        # else:
-        #     eps_and_epf = capped_basic_salary * 12 / 100
-
+        eps_contribution_remitted = capped_basic_salary * 0.0833 if not custom_not_applicable_for_pension else 0
+       
         ws.append([
             index,
             uan_no,

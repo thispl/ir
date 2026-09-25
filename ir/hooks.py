@@ -68,7 +68,7 @@ app_license = "mit"
 # }
 jinja = {
 	"methods": [
-     "ir.custom.total_fixed_value",
+     "ir.salary_slip_custom.total_fixed_value",
 	]
 }
 # Installation
@@ -135,8 +135,11 @@ doc_events = {
 #         "validate":["ir.utils.new_occurrence_count"]
 # 	}
 	"Employee":{
-		"after_rename":"ir.custom.update_employee_number",
-		"validate":"ir.custom.validate_bank_ac_no",
+		"after_rename":"ir.employee_custom.update_employee_number",
+		"validate":["ir.employee_custom.validate_bank_ac_no","ir.employee_custom.validate_bio_number","ir.employee_custom.add_salary_history","ir.employee_custom.emp_details_history","ir.employee_custom.education_experience_update"],
+		"onload":["ir.employee_custom.add_default_document_rows"],
+		"before_save":["ir.employee_custom.add_default_document_rows","ir.employee_custom.update_emp_document_history"],
+		"on_update":["ir.employee_custom.disable_user_employee_status_change"]
 	},
     "Compensatory Off Request":{
 		"validate": ["ir.ir.doctype.compensatory_off_request.compensatory_off_request.comp_off_applicable","ir.ir.doctype.compensatory_off_request.compensatory_off_request.comp_off_req","ir.ir.doctype.compensatory_off_request.compensatory_off_request.validate_comp_off_app","ir.ir.doctype.compensatory_off_request.compensatory_off_request.comp_off_applicable_employee"],
@@ -150,16 +153,16 @@ doc_events = {
 
 	},
 	'Scheduled Job Log':{
-       "on_update":"ir.custom.schedule_log_fail" 
+       "on_update":"ir.attendance_custom.schedule_log_fail_new" 
 	},
 	"Shift Request":{
 		"before_submit": "ir.utils.shift_change_req",
 	},
-	"Agency":{
-		"validate":"ir.ir.doctype.agency.agency.salary_comp"
-	},
+	# "Agency":{
+	# 	"validate":"ir.ir.doctype.agency.agency.salary_comp"
+	# },
 	"Leave Application":{
-		"validate": ["ir.custom.restrict_for_zero_balance","ir.custom.check_on_duty"],
+		"validate": ["ir.leave_application_custom.restrict_for_zero_balance","ir.leave_application_custom.check_on_duty"],
 	},
 	# "Permission Request":{
 	# 	"after_insert": ["ir.email_alerts.after_inserts"],
@@ -170,6 +173,9 @@ doc_events = {
     "Agency Shift Schedule":{
 		"on_cancel":["ir.ir.doctype.agency_shift_schedule.agency_shift_schedule.shift_cancel"],
      },
+    "Over Time Request":{
+		"after_insert":["ir.ot_custom.ot_agency_status"]
+	},
     # "Attendance":{
 	# 	"on_update":["ir.utils.update_hours_alternate"]
 	# },
@@ -201,60 +207,60 @@ scheduler_events = {
 			"ir.mark_attendance.mark_att_process"
 		],
   		"00 00 * * *":[
-			"ir.custom.comp_req"
+			"ir.comp_off_custom.comp_req"
 		],
 		"0 8 * * *":[
-			"ir.custom.absent_mail_alert"
+			"ir.attendance_custom.absent_mail_alert_new"
 		],
 		"0 8 * * *":[
 			"ir.ir.email_alerts.leave_report"
 		],
 		"0 8 * * *":[
-			"ir.custom.od_report"
+			"ir.attendance_custom.od_report_new"
 		],
 		"0 8 * * *":[
-			"ir.custom.permission_request_report"
+			"ir.attendance_custom.permission_request_report_new"
 		],
   		"0 8 * * *":[
-			"ir.custom.permission_request_firstmanager"
+			"ir.attendance_custom.permission_request_firstmanager_new"
 		],
 		"0 8 * * *":[
-			"ir.custom.permission_request_secondmanager"
+			"ir.attendance_custom.permission_request_secondmanager_new"
 		],
 		"0 8 * * *":[
-			"ir.custom.leave_application_secondmanager_test"
+			"ir.leave_application_custom.leave_application_secondmanager_test_new"
 		],
 		"0 8 * * *":[
-			"ir.custom.leave_application_firstmanager_test"
+			"ir.leave_application_custom.leave_application_firstmanager_test_new"
 		],
 		"0 8 * * *":[
-			"ir.custom.leave_application_hod_format"
+			"ir.leave_application_custom.leave_application_hod_format_new"
 		],
 		"0 8 * * *":[
-			"ir.custom.od_hod"
+			"ir.attendance_custom.od_hod_new"
 		],
 		"0 8 * * *":[
-			"ir.custom.od_secondmanager"
+			"ir.attendance_custom.od_secondmanager_new"
 		],
 		"0 8 * * *":[
-			"ir.custom.od_firstmanager_format"
+			"ir.attendance_custom.od_firstmanager_format_new"
 		],
 		"0 8 * * *":[
-			"ir.custom.ot_hours_mail_alert"
+			"ir.attendance_custom.ot_hours_mail_alert_new"
 		],
   		"0 8 * * *":[
 			"ir.email_alerts.late_entry_mail_alert"
 		],
 		"0 8 * * *":[
-			"ir.custom.head_count_mail_alert"
+			"ir.attendance_custom.head_count_mail_alert_new"
 		],
 		"30 08 * * *":[
-			"ir.custom.late_entry_mail_alert_for_G_shift",
+			"ir.attendance_custom.late_entry_mail_alert_for_G_shift_new",
    			
 		],
 				
 		"0 18 * * *":[
-			"ir.custom.late_entry_mail_alert_for_2_shift"
+			"ir.attendance_custom.late_entry_mail_alert_for_2_shift_new"
 		],
 		"0 8,17 * * *":[
 			"ir.email_alerts.wrong_shift_mail_alert_hr"
@@ -267,6 +273,9 @@ scheduler_events = {
 		],
 		"*/15 * * * *":[
 			"ir.mark_attendance.mark_att_process"
+		],
+		"0 0 * * *":[
+			"ir.employee_custom.update_emp_current_exp_new"
 		],
 	},
 	# "all": [

@@ -1245,7 +1245,7 @@ frappe.ui.form.on('Approval', {
 				})
 			}
 			
-			// LA Table-HR 
+			// shift Table-HR 
 			if (frappe.user.has_role(['HR User'])) {
 				frappe.call({
 					"method": "frappe.client.get_list",
@@ -1286,7 +1286,7 @@ frappe.ui.form.on('Approval', {
 				})
 			}
 
-			// LA Approval
+			// shift Approval
 			frm.fields_dict["sr_approval"].grid.add_custom_button(__('Reject'),
 				function () {
 					$.each(frm.doc.sr_approval, function (i, d) {
@@ -1378,7 +1378,8 @@ frappe.ui.form.on('Approval', {
 					"doctype": "Leave Application",
 					"filters": [
 						['workflow_state', '=', 'FM Pending'],
-						['employee','!=',r.message.name]
+						['employee','!=',r.message.name],
+						['custom_first_manager', '=', frappe.session.user]
 					],
 					'field':['*'],
 					limit_page_length: 500
@@ -1435,7 +1436,8 @@ frappe.ui.form.on('Approval', {
 					"doctype": "Leave Application",
 					"filters": [
 						['workflow_state', '=', 'SM Pending'],
-						['employee','!=',r.message.name]
+						['employee','!=',r.message.name],
+						['custom_second_manager', '=', frappe.session.user]
 					],
 					'field':['*'],
 					limit_page_length: 500
@@ -1607,7 +1609,8 @@ frappe.ui.form.on('Approval', {
 					"doctype": "Permission Request",
 					"filters": [
 						['workflow_state', '=', 'FM Pending'],
-						['employee','!=',r.message.name]
+						['employee','!=',r.message.name],
+						['custom_first_manager', '=', frappe.session.user]
 					],
 					'field':['*'],
 					
@@ -1664,7 +1667,8 @@ frappe.ui.form.on('Approval', {
 					"doctype": "Permission Request",
 					"filters": [
 						['workflow_state', '=', 'SM Pending'],
-						['employee','!=',r.message.name]
+						['employee','!=',r.message.name],
+						['custom_second_manager', '=', frappe.session.user]
 					],
 					'field':['*'],
 					
@@ -1906,7 +1910,8 @@ frappe.ui.form.on('Approval', {
 					"doctype": "On Duty Application",
 					"filters": [
 						['workflow_state', '=', 'FM Pending'],
-						['employee','!=',r.message.name]
+						['employee','!=',r.message.name],
+						['custom_first_manager', '=', frappe.session.user]
 					],
 					'field':['*'],
 					limit_page_length: 500
@@ -1960,7 +1965,8 @@ frappe.ui.form.on('Approval', {
 					"doctype": "On Duty Application",
 					"filters": [
 						['workflow_state', '=', 'SM Pending'],
-						['employee','!=',r.message.name]
+						['employee','!=',r.message.name],
+						['custom_second_manager', '=', frappe.session.user]
 					],
 					'field':['*'],
 					limit_page_length: 500
@@ -2120,7 +2126,8 @@ frappe.ui.form.on('Approval', {
 					"filters": [
 						['workflow_state', '=', 'FM Pending'],
 						['employee','!=',r.message.name],
-						['agency_employee','=',0]
+						['agency_employee','=',0],
+						['custom_first_manager', '=', frappe.session.user]
 					],
 					'field':['*'],
 					limit_page_length: 2000
@@ -2179,7 +2186,8 @@ frappe.ui.form.on('Approval', {
 					"filters": [
 						['workflow_state', '=', 'SM Pending'],
 						['employee','!=',r.message.name],
-						['agency_employee','=',0]
+						['agency_employee','=',0],
+						['custom_second_manager', '=', frappe.session.user]
 						
 					],
 					'field':['*'],
@@ -2412,7 +2420,8 @@ frappe.ui.form.on('Approval', {
 					"doctype": "Shift Request",
 					"filters": [
 						['workflow_state', '=', 'FM Pending'],
-						['employee','!=',r.message.name]
+						['employee','!=',r.message.name],
+						['custom_first_manager', '=', frappe.session.user]
 					],
 					'field':['*'],
 					limit_page_length: 500
@@ -2448,7 +2457,7 @@ frappe.ui.form.on('Approval', {
 		})
 		}
 		
-		// LA Table-HR 
+		// Shift Table-HR 
 		if (frappe.user.has_role(['HR User'])) {
 			frappe.db.get_value('Employee',{'user_id':frappe.session.user},['name'])
 			.then(r => {
@@ -2493,7 +2502,7 @@ frappe.ui.form.on('Approval', {
 		})
 		}
 
-		// LA Approval
+		// shift Approval
 		frm.fields_dict["sr_approval"].grid.add_custom_button(__('Reject'),
 			function () {
 				$.each(frm.doc.sr_approval, function (i, d) {

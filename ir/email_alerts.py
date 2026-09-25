@@ -83,14 +83,14 @@ def absent_mail_alert():
                     """.format(staff, format_date(yesterday))
             )
         
-        frappe.sendmail(
-            # recipients=['siva.m@groupteampro.com','sivarenisha.m@groupteampro.com'],
-            recipients=['arockia.k@groupteampro.com', 'sivarenisha.m@groupteampro.com', 'anil.p@groupteampro.com'],
-            subject='Absent Report',
-            message="""Dear Sir,<br><br>
-                Kindly find the attached Employee Absent Employee List for yesterday:<br>{0}
-                """.format(staff)
-        )
+        # frappe.sendmail(
+        #     # recipients=['siva.m@groupteampro.com','sivarenisha.m@groupteampro.com'],
+        #     recipients=['arockia.k@groupteampro.com', 'sivarenisha.m@groupteampro.com', 'anil.p@groupteampro.com'],
+        #     subject='Absent Report',
+        #     message="""Dear Sir,<br><br>
+        #         Kindly find the attached Employee Absent Employee List for yesterday:<br>{0}
+        #         """.format(staff)
+        # )
 
   
 @frappe.whitelist()
@@ -219,13 +219,13 @@ def od_report():
                     Kindly Check the On Duty Employee List for yesterday ({1}):<br>{0}
                 """.format(staff, format_date(yesterday))
             )
-        frappe.sendmail(
-            recipients=['arockia.k@groupteampro.com', 'sivarenisha.m@groupteampro.com', 'anil.p@groupteampro.com'],
-            subject='On Duty Application Report',
-            message="""Dear Sir,<br><br>
-                Kindly find the attached Employee On Duty Application List for yesterday:<br>{0}
-            """.format(staff)
-        )
+        # frappe.sendmail(
+        #     recipients=['arockia.k@groupteampro.com', 'sivarenisha.m@groupteampro.com', 'anil.p@groupteampro.com'],
+        #     subject='On Duty Application Report',
+        #     message="""Dear Sir,<br><br>
+        #         Kindly find the attached Employee On Duty Application List for yesterday:<br>{0}
+        #     """.format(staff)
+        # )
 
   
 @frappe.whitelist()
@@ -621,13 +621,13 @@ def leave_application_hod_format():
         )
     
     
-    frappe.sendmail(
-        recipients=['siva.m@groupteampro.com', 'sivarenisha.m@groupteampro.com'],
-        subject='Leave Application Report - HR Pending',
-        message="""Dear Sir,<br><br>
-            Kindly find the list of leave applications waiting for your approval:<br>{0}
-        """.format(staff)
-    )
+    # frappe.sendmail(
+    #     recipients=['siva.m@groupteampro.com', 'sivarenisha.m@groupteampro.com'],
+    #     subject='Leave Application Report - HR Pending',
+    #     message="""Dear Sir,<br><br>
+    #         Kindly find the list of leave applications waiting for your approval:<br>{0}
+    #     """.format(staff)
+    # )
 
   
 @frappe.whitelist()
@@ -678,13 +678,13 @@ def od_hod():
                         Kindly Find the list of On Duty Application waiting for your Approval:<br>{0}
                         """.format(staff)
             )
-        frappe.sendmail(
-                recipients=['sarath.v@groupteampro.com','arockia.k@groupteampro.com','sivarenisha.m@groupteampro.com','anil.p@groupteampro.com'],
-                subject='On Duty Application Report',
-                message="""Dear Sir,<br><br>
-                        Kindly Find the list of On Duty Application waiting for your Approval:<br>{0}
-                        """.format(staff)
-            )
+        # frappe.sendmail(
+        #         recipients=['sarath.v@groupteampro.com','arockia.k@groupteampro.com','sivarenisha.m@groupteampro.com','anil.p@groupteampro.com'],
+        #         subject='On Duty Application Report',
+        #         message="""Dear Sir,<br><br>
+        #                 Kindly Find the list of On Duty Application waiting for your Approval:<br>{0}
+        #                 """.format(staff)
+        #     )
   
 
   
@@ -803,13 +803,13 @@ def od_secondmanager():
                         Kindly Find the list of On Duty Application waiting for your Approval:<br>{0}
                         """.format(staff)
             )
-        frappe.sendmail(
-                recipients=['sarath.v@groupteampro.com','arockia.k@groupteampro.com','sivarenisha.m@groupteampro.com','anil.p@groupteampro.com'],
-                subject='On Duty Application Report',
-                message="""Dear Sir,<br><br>
-                        Kindly Find the list of On Duty Application waiting for your Approval:<br>{0}
-                        """.format(staff)
-            )
+        # frappe.sendmail(
+        #         recipients=['sarath.v@groupteampro.com','arockia.k@groupteampro.com','sivarenisha.m@groupteampro.com','anil.p@groupteampro.com'],
+        #         subject='On Duty Application Report',
+        #         message="""Dear Sir,<br><br>
+        #                 Kindly Find the list of On Duty Application waiting for your Approval:<br>{0}
+        #                 """.format(staff)
+        #     )
   
 
   
@@ -878,13 +878,13 @@ def ot_hours_mail_alert():
                         Kindly find the attached Employee OT Hours List for yesterday:<br>{0}
                         """.format(staff)
             )    
-        frappe.sendmail(
-            recipients=['sarath.v@groupteampro.com','arockia.k@groupteampro.com', 'sivarenisha.m@groupteampro.com', 'anil.p@groupteampro.com'],
-            subject='OT Hours Report',
-            message="""Dear Sir,<br><br>
-                    Kindly find the attached Employee OT Hours List for yesterday:<br>{0}
-                    """.format(staff)
-        )
+        # frappe.sendmail(
+        #     recipients=['sarath.v@groupteampro.com','arockia.k@groupteampro.com', 'sivarenisha.m@groupteampro.com', 'anil.p@groupteampro.com'],
+        #     subject='OT Hours Report',
+        #     message="""Dear Sir,<br><br>
+        #             Kindly find the attached Employee OT Hours List for yesterday:<br>{0}
+        #             """.format(staff)
+        # )
 
 
   
@@ -962,8 +962,8 @@ def head_count_mail_alert():
     data = get_data(yesterday)
     html_report = generate_html_report(data)
 
-    recipients = ['sarath.v@groupteampro.com', 'dilek.ulu@irecambioindia.com', 'hr@irecambioindia.com',
-    'prabakar@irecambioindia.com', 'deepak.krishnamoorthy@irecambioindia.com','sivarenisha.m@groupteampro.com','jenisha.p@groupteampro.com'
+    recipients = ['dilek.ulu@irecambioindia.com', 'hr@irecambioindia.com',
+    'prabakar@irecambioindia.com', 'deepak.krishnamoorthy@irecambioindia.com'
     ]
 
     frappe.sendmail(
@@ -1162,9 +1162,8 @@ def miss_punch_mail_alert():
     else:
         staff += "</table>"
 
-    recipients = ['sarath.v@groupteampro.com', 'dilek.ulu@irecambioindia.com', 'hr@irecambioindia.com',
-    'prabakar@irecambioindia.com', 'deepak.krishnamoorthy@irecambioindia.com',
-    'anil.p@groupteampro.com','sivarenisha.m@groupteampro.com','jenisha.p@groupteampro.com'
+    recipients = ['dilek.ulu@irecambioindia.com', 'hr@irecambioindia.com',
+    'prabakar@irecambioindia.com', 'deepak.krishnamoorthy@irecambioindia.com'
     ]
 
     frappe.sendmail(
@@ -1219,8 +1218,8 @@ def late_entry_mail_alert_for_2_shift():
     staff += "</table>"
     if attendance:	
         frappe.sendmail(
-                recipients = ['sarath.v@groupteampro.com', 'dilek.ulu@irecambioindia.com', 'hr@irecambioindia.com',
-                                'prabakar@irecambioindia.com', 'deepak.krishnamoorthy@irecambioindia.com','sivarenisha.m@groupteampro.com','jenisha.p@groupteampro.com'
+                recipients = ['dilek.ulu@irecambioindia.com', 'hr@irecambioindia.com',
+                                'prabakar@irecambioindia.com', 'deepak.krishnamoorthy@irecambioindia.com'
                             ],
                 subject='Late Entry Report',
                 message="""Dear Sir,<br><br>
@@ -1273,8 +1272,8 @@ def late_entry_mail_alert_for_G_shift():
     staff += "</table>"
     if attendance:	
         frappe.sendmail(
-                recipients = ['sarath.v@groupteampro.com', 'dilek.ulu@irecambioindia.com', 'hr@irecambioindia.com',
-                                'prabakar@irecambioindia.com', 'deepak.krishnamoorthy@irecambioindia.com','sivarenisha.m@groupteampro.com','jenisha.p@groupteampro.com'
+                recipients = ['dilek.ulu@irecambioindia.com', 'hr@irecambioindia.com',
+                                'prabakar@irecambioindia.com', 'deepak.krishnamoorthy@irecambioindia.com'
                             ],
                 subject='Late Entry Report',
                 message="""Dear Sir,<br><br>
@@ -1652,13 +1651,6 @@ def wrong_shift_mail_alert_hr():
                         Kindly find the attached Wrong Shift Employee List for today:<br>{0}
                         """.format(staff)
             )
-        frappe.sendmail(
-                recipients=['sivarenisha.m@groupteampro.com','jenisha.p@groupteampro.com','sarath.v@groupteampro.com','anil.p@groupteampro.com'],
-                subject='Wrong Shift Report',
-                message="""Dear Sir,<br><br>
-                        Kindly find the attached Wrong Shift Employee List for today:<br>{0}
-                        """.format(staff)
-        ) 
 
   
   
@@ -1691,3 +1683,453 @@ def wrong_shift_mail_alert_fm_():
                     subject='Wrong Shift Report',
                     message=mess
                 ) 
+
+# import frappe
+# from frappe.utils import add_days, format_date, today
+
+# CONSECUTIVE_STATUSES = ('Absent', 'On Leave')
+
+
+# def get_last_three_days_status(employee, end_date):
+#     """Fetch attendance for end_date and the 2 days before it (3 days total)."""
+#     dates = [add_days(end_date, -2), add_days(end_date, -1), end_date]
+#     records = []
+
+#     for d in dates:
+#         att = frappe.db.get_value(
+#             "Attendance",
+#             {"employee": employee, "attendance_date": d, "docstatus": ["<", 2]},
+#             ["name", "status", "attendance_date", "leave_type"],
+#             as_dict=True,
+#         )
+#         records.append(att)
+
+#     return records
+
+
+# def build_consecutive_alert_html(alerts):
+#     html = """
+#         <div style="text-align: center;">
+#             <h2 style="font-size: 16px;">3-Day Consecutive Leave/Absent Alert</h2>
+#         </div>
+#         <table style="border-collapse: collapse; width: 100%; border: 1px solid black; font-size: 10px;">
+#             <tr style="border: 1px solid black;">
+#                 <th style="padding: 4px; border: 1px solid black;">S.NO</th>
+#                 <th style="padding: 4px; border: 1px solid black;">Employee</th>
+#                 <th style="padding: 4px; border: 1px solid black;">Employee Name</th>
+#                 <th style="padding: 4px; border: 1px solid black;">Department</th>
+#                 <th style="padding: 4px; border: 1px solid black;">Leave Period</th>
+#             </tr>
+#     """
+
+#     for idx, entry in enumerate(alerts, start=1):
+#         html += """
+#         <tr style="border: 1px solid black;">
+#             <td style="padding: 4px; border: 1px solid black;">{0}</td>
+#             <td style="padding: 4px; border: 1px solid black;">{1}</td>
+#             <td style="padding: 4px; border: 1px solid black;">{2}</td>
+#             <td style="padding: 4px; border: 1px solid black;">{3}</td>
+#             <td style="padding: 4px; border: 1px solid black;">{4}</td>
+#         </tr>
+#         """.format(idx, entry["employee"], entry["employee_name"], entry["department"], entry["period"])
+
+#     html += "</table>"
+#     return html
+
+
+# @frappe.whitelist()
+# def consecutive_mail_alerts():
+#     yesterday = add_days(today(), -1)
+
+#     yesterday_leave_or_absent = frappe.db.sql("""
+#         SELECT att.employee
+#         FROM `tabAttendance` att
+#         LEFT JOIN `tabEmployee` emp ON emp.name = att.employee
+#         WHERE att.attendance_date = %s
+#             AND att.status IN ('Absent', 'On Leave')
+#             AND att.docstatus < 2
+#             AND (
+#                 IFNULL(emp.employment_type, '') != 'Agency'
+#                 OR IFNULL(att.custom_employee_category, '') != ''
+#             )
+#         GROUP BY att.employee
+#     """, (yesterday,), as_dict=True)
+
+#     consecutive_alerts = []
+#     for row in yesterday_leave_or_absent:
+#         last_three = get_last_three_days_status(row.employee, yesterday)
+
+#         # all 3 records must exist and all must be Absent/On Leave
+#         if all(r and r.status in CONSECUTIVE_STATUSES for r in last_three):
+#             emp_info = frappe.db.get_value(
+#                 "Employee", row.employee, ["employee_name", "department"], as_dict=True
+#             ) or {}
+#             period = ", ".join(format_date(r.attendance_date) for r in last_three)
+#             consecutive_alerts.append({
+#                 "employee": row.employee,
+#                 "employee_name": emp_info.get("employee_name") or "",
+#                 "department": emp_info.get("department") or "",
+#                 "period": period,
+#             })
+
+#     if not consecutive_alerts:
+#         return
+
+#     consecutive_html = build_consecutive_alert_html(consecutive_alerts)
+#     frappe.sendmail(
+#         recipients=["sivarenisha.m@groupteampro.com"],
+#         subject='3-Day Consecutive Leave/Absent Alert',
+#         message="""Dear Sir/Mam,<br><br>
+#             The following employee(s) have completed 3 consecutive days of Leave/LOP/Absence.
+#             Kindly review:<br>{0}
+#             """.format(consecutive_html)
+#     )
+
+import frappe
+from frappe.utils import add_days, format_date, today
+
+CONSECUTIVE_STATUSES = ('Absent', 'On Leave')
+
+
+def get_last_three_days_status(employee, end_date):
+    """Fetch attendance for end_date and the 2 days before it (3 days total)."""
+    dates = [add_days(end_date, -2), add_days(end_date, -1), end_date]
+    records = []
+
+    for d in dates:
+        att = frappe.db.get_value(
+            "Attendance",
+            {"employee": employee, "attendance_date": d, "docstatus": ["<", 2]},
+            ["name", "status", "attendance_date", "leave_type"],
+            as_dict=True,
+        )
+        records.append(att)
+
+    return records
+
+
+def build_consecutive_alert_html(alerts):
+    html = """
+        <div style="text-align: center;">
+            <h2 style="font-size: 16px;">3-Day Consecutive Leave/Absent Alert</h2>
+        </div>
+        <table style="border-collapse: collapse; width: 100%; border: 1px solid black; font-size: 10px;">
+            <tr style="border: 1px solid black;">
+                <th style="padding: 4px; border: 1px solid black;">S.NO</th>
+                <th style="padding: 4px; border: 1px solid black;">Employee</th>
+                <th style="padding: 4px; border: 1px solid black;">Employee Name</th>
+                <th style="padding: 4px; border: 1px solid black;">Department</th>
+                <th style="padding: 4px; border: 1px solid black;">Leave Period</th>
+            </tr>
+    """
+
+    for idx, entry in enumerate(alerts, start=1):
+        html += """
+        <tr style="border: 1px solid black;">
+            <td style="padding: 4px; border: 1px solid black;">{0}</td>
+            <td style="padding: 4px; border: 1px solid black;">{1}</td>
+            <td style="padding: 4px; border: 1px solid black;">{2}</td>
+            <td style="padding: 4px; border: 1px solid black;">{3}</td>
+            <td style="padding: 4px; border: 1px solid black;">{4}</td>
+        </tr>
+        """.format(idx, entry["employee"], entry["employee_name"], entry["department"], entry["period"])
+
+    html += "</table>"
+    return html
+
+
+# @frappe.whitelist()
+# def consecutive_mail_alerts():
+#     yesterday = add_days(today(), -1)
+#     # yesterday = "2026-08-22"
+#     yesterday_leave_or_absent = frappe.db.sql("""
+#         SELECT att.employee
+#         FROM `tabAttendance` att
+#         LEFT JOIN `tabEmployee` emp ON emp.name = att.employee
+#         WHERE att.attendance_date = %s
+#             AND att.status IN ('Absent', 'On Leave')
+#             AND att.docstatus < 2
+#             AND (
+#                 IFNULL(emp.employment_type, '') != 'Agency'
+#                 OR IFNULL(att.custom_employee_category, '') != ''
+#             )
+#         GROUP BY att.employee
+#     """, (yesterday,), as_dict=True)
+
+#     consecutive_alerts = []
+#     for row in yesterday_leave_or_absent:
+#         last_three = get_last_three_days_status(row.employee, yesterday)
+
+#         # all 3 records must exist and all must be Absent/On Leave
+#         if all(r and r.status in CONSECUTIVE_STATUSES for r in last_three):
+#             emp_info = frappe.db.get_value(
+#                 "Employee", row.employee, ["employee_name", "department"], as_dict=True
+#             ) or {}
+#             period = ", ".join(format_date(r.attendance_date) for r in last_three)
+#             consecutive_alerts.append({
+#                 "employee": row.employee,
+#                 "employee_name": emp_info.get("employee_name") or "",
+#                 "department": emp_info.get("department") or "",
+#                 "period": period,
+#             })
+
+#     if not consecutive_alerts:
+#         return
+
+#     # recipients = all enabled users with "HR User" role
+#     hr_users = frappe.db.sql("""
+#         SELECT DISTINCT `tabUser`.name as name
+#         FROM `tabUser`
+#         LEFT JOIN `tabHas Role` ON `tabHas Role`.parent = `tabUser`.name
+#         WHERE `tabHas Role`.role = 'HR User' AND `tabUser`.enabled = 1
+#     """, as_dict=True)
+
+#     recipients = [u.name for u in hr_users]
+
+#     if not recipients:
+#         frappe.log_error("No enabled HR User found to send Consecutive Leave/Absent Alert", "consecutive_mail_alerts")
+#         return
+
+#     consecutive_html = build_consecutive_alert_html(consecutive_alerts)
+#     frappe.sendmail(
+#         # recipients=recipients,
+#         recipients =['sivarenisha.m@groupteampro.com'],
+#         subject='3-Day Consecutive Leave/Absent Alert',
+#         message="""Dear Sir/Mam,<br><br>
+#             The following employee(s) have taken 3 consecutive days of Leave/LOP/Absence.
+#             Kindly review:<br>{0}
+#             """.format(consecutive_html)
+#     )
+    
+
+# def create_curent_experience():
+# 	job = frappe.db.exists('Scheduled Job Type', 'consecutive_mail_alerts')
+# 	if not job:
+# 		sjt = frappe.new_doc("Scheduled Job Type")
+# 		sjt.update({
+# 			"method": 'ir.email_alerts.consecutive_mail_alerts',
+# 			"frequency": 'Cron',
+# 			"cron_format": '0 8 * * *'
+# 		})
+# 		sjt.save(ignore_permissions=True)    
+
+import frappe
+from frappe.utils import today, add_days, format_date, getdate
+
+
+CONSECUTIVE_STATUSES = {"Absent", "On Leave"}
+
+
+def get_employee_holidays(employee):
+    holiday_list = frappe.db.get_value(
+        "Employee",
+        employee,
+        "holiday_list"
+    )
+
+    if not holiday_list:
+        return set()
+
+    holiday_dates = frappe.db.get_all(
+        "Holiday",
+        filters={
+            "parent": holiday_list,
+            "parenttype": "Holiday List"
+        },
+        pluck="holiday_date"
+    )
+
+    return {getdate(date) for date in holiday_dates}
+
+
+def get_previous_three_working_days(employee, reference_date):
+    holidays = get_employee_holidays(employee)
+
+    working_days = []
+    current_date = getdate(reference_date)
+
+    while len(working_days) < 3:
+
+        if current_date not in holidays:
+            working_days.append(current_date)
+
+        current_date = getdate(
+            add_days(current_date, -1)
+        )
+
+    return working_days
+
+
+def get_attendance_status(employee, attendance_date):
+    return frappe.db.get_value(
+        "Attendance",
+        {
+            "employee": employee,
+            "attendance_date": attendance_date,
+            "docstatus": ["<", 2]
+        },
+        "status"
+    )
+
+
+@frappe.whitelist()
+def consecutive_mail_alerts():
+
+    yesterday = getdate(
+        add_days(today(), -1)
+    )
+
+    employees = frappe.db.sql("""
+        SELECT
+            name,
+            employee_name,
+            department,
+            employment_type,
+            custom_employee_category
+        FROM `tabEmployee`
+        WHERE status = 'Active'
+    """, as_dict=True)
+
+    consecutive_alerts = []
+
+    for emp in employees:
+
+        employee = emp.name
+
+        if (
+            (emp.get("employment_type") or "") == "Agency"
+            and not (emp.get("custom_employee_category") or "")
+        ):
+            continue
+
+        working_days = get_previous_three_working_days(
+            employee,
+            yesterday
+        )
+
+        statuses = []
+
+        for attendance_date in working_days:
+
+            status = get_attendance_status(
+                employee,
+                attendance_date
+            )
+
+            statuses.append({
+                "date": attendance_date,
+                "status": status
+            })
+
+        is_consecutive = all(
+            item["status"] in CONSECUTIVE_STATUSES
+            for item in statuses
+        )
+
+        if not is_consecutive:
+            continue
+
+        period = ", ".join(
+            format_date(item["date"])
+            for item in statuses
+        )
+
+        consecutive_alerts.append({
+            "employee": employee,
+            "employee_name": emp.get("employee_name") or "",
+            "department": emp.get("department") or "",
+            "period": period
+        })
+
+    if not consecutive_alerts:
+        return
+
+    hr_users = frappe.db.sql("""
+        SELECT DISTINCT u.name
+        FROM `tabUser` u
+        INNER JOIN `tabHas Role` r
+            ON r.parent = u.name
+        WHERE r.role = 'HR User'
+            AND u.enabled = 1
+    """, as_dict=True)
+
+    recipients = [u.name for u in hr_users]
+
+    if not recipients:
+        frappe.log_error(
+            "No enabled HR User found to send Consecutive Leave/Absent Alert",
+            "consecutive_mail_alerts"
+        )
+        return
+
+    consecutive_html = build_consecutive_alert_html(
+        consecutive_alerts
+    )
+
+    frappe.sendmail(
+        # recipients=recipients,
+        recipients = ["sivarenisha.m@groupteampro.com","deepak.krishnamoorthy@irecambioindia.com", "prabakar@irecambioindia.com","hr@irecambioindia.com"],
+        subject="3-Day Consecutive Leave/Absent Alert",
+        message="""
+            Dear Sir/Mam,<br><br>
+
+            The following employee(s) have taken
+            3 consecutive working days of Leave/Absence.<br><br>
+
+            Kindly review:<br><br>
+
+            {0}
+
+            <br><br>
+            Regards,<br>
+            HR System
+        """.format(consecutive_html)
+    )
+
+
+def build_consecutive_alert_html(consecutive_alerts):
+
+    html = """
+    <table border="1"
+           cellpadding="6"
+           cellspacing="0"
+           style="border-collapse: collapse; width: 100%;">
+
+        <thead>
+            <tr>
+                <th>S.No</th>
+                <th>Employee</th>
+                <th>Employee Name</th>
+                <th>Department</th>
+                <th>3 Working Days</th>
+            </tr>
+        </thead>
+
+        <tbody>
+    """
+
+    for index, row in enumerate(consecutive_alerts, start=1):
+
+        html += """
+            <tr>
+                <td>{0}</td>
+                <td>{1}</td>
+                <td>{2}</td>
+                <td>{3}</td>
+                <td>{4}</td>
+            </tr>
+        """.format(
+            index,
+            row.get("employee") or "",
+            row.get("employee_name") or "",
+            row.get("department") or "",
+            row.get("period") or ""
+        )
+
+    html += """
+        </tbody>
+    </table>
+    """
+
+    return html
+

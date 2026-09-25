@@ -117,6 +117,7 @@
    "fieldtype": "Column Break"
   },
   {
+   "allow_on_submit": 1,
    "default": "0",
    "fieldname": "shift",
    "fieldtype": "Check",
@@ -148,6 +149,7 @@
    "fieldtype": "Column Break"
   },
   {
+   "allow_on_submit": 1,
    "depends_on": "eval:doc.shift==1",
    "fieldname": "corrected_shift",
    "fieldtype": "Link",
@@ -163,6 +165,7 @@
    "mandatory_depends_on": "eval:doc.in_time == 1"
   },
   {
+   "allow_on_submit": 1,
    "depends_on": "eval:doc.out_time == 1",
    "fieldname": "corrected_out",
    "fieldtype": "Datetime",
@@ -183,10 +186,10 @@
    "fieldtype": "Section Break"
   },
   {
+   "allow_on_submit": 1,
    "fieldname": "attendance_marked",
    "fieldtype": "Data",
-   "label": "Attendance Marked",
-   "read_only": 1
+   "label": "Attendance Marked"
   },
   {
    "fieldname": "amended_from",
@@ -217,7 +220,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-03-14 14:53:24.304882",
+ "modified": "2025-12-05 14:55:52.599933",
  "modified_by": "Administrator",
  "module": "IR",
  "name": "Regularize",

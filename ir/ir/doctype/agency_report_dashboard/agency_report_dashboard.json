@@ -16,7 +16,7 @@
    "fieldname": "select",
    "fieldtype": "Select",
    "label": "Select",
-   "options": "\nSalary Register"
+   "options": "\nEmployee Wise Salary Register\nDepartment Wise Salary Register\nWithout ESI & PF - ANBU AGENCY\nMonth of Wage - Sri Lax Enterprises\nMonth of Wage - LOGSKIM"
   },
   {
    "fieldname": "from_date",
@@ -44,7 +44,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-03-03 10:17:28.734464",
+ "modified": "2025-08-21 10:16:18.358715",
  "modified_by": "Administrator",
  "module": "IR",
  "name": "Agency Report Dashboard",

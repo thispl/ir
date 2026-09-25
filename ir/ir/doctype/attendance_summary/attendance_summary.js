@@ -102,6 +102,7 @@ frappe.ui.form.on("Attendance Summary", {
 		if (frm.doc.employee_id) {
 			frappe.call({
 				method: "ir.ir.doctype.attendance_summary.attendance_summary.get_data_system",
+				// method: "ir.ir.doctype.attendance_summary.updated_attendance_summary.get_data_system",
 				args: {
 					emp: frm.doc.employee_id,
 					from_date: frm.doc.from_date,
@@ -120,6 +121,7 @@ frappe.ui.form.on("Attendance Summary", {
 		if (frm.doc.employee_id) {
 			frappe.call({
 				method: "ir.ir.doctype.attendance_summary.attendance_summary.get_data_system",
+				// method: "ir.ir.doctype.attendance_summary.updated_attendance_summary.get_data_system",
 				args: {
 					emp: frm.doc.employee_id,
 					from_date: frm.doc.from_date,

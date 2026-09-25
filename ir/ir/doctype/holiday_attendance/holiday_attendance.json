@@ -1,0 +1,440 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "allow_rename": 1,
+ "autoname": "naming_series:",
+ "creation": "2025-05-23 12:05:40.488602",
+ "default_view": "List",
+ "doctype": "DocType",
+ "document_type": "Setup",
+ "engine": "InnoDB",
+ "field_order": [
+  "attendance_details",
+  "naming_series",
+  "employee",
+  "employee_name",
+  "status",
+  "leave_type",
+  "leave_application",
+  "column_break0",
+  "attendance_date",
+  "company",
+  "department",
+  "employee_category",
+  "attendance_request",
+  "on_duty_application",
+  "od_time",
+  "miss_punch_application",
+  "details_section",
+  "shift",
+  "in_time",
+  "out_time",
+  "assigned_shift",
+  "column_break_18",
+  "comp_off",
+  "late_entry",
+  "late_entry_time",
+  "early_exit",
+  "early_out_time",
+  "comp_off_ot",
+  "compoff_status",
+  "amended_from",
+  "section_break_zdhs",
+  "working_hours",
+  "extra_hours",
+  "extra_hours_total",
+  "over_time_hours",
+  "column_break_ycik",
+  "total_working_hours",
+  "ot_hours",
+  "hours",
+  "column_break_tnve",
+  "attendance_permission",
+  "permission_hour",
+  "regularize_marked",
+  "attendance_regularize",
+  "regularize",
+  "regularize_holiday_status"
+ ],
+ "fields": [
+  {
+   "fieldname": "attendance_details",
+   "fieldtype": "Section Break",
+   "oldfieldtype": "Section Break",
+   "options": "Simple"
+  },
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "no_copy": 1,
+   "oldfieldname": "naming_series",
+   "oldfieldtype": "Select",
+   "options": "HR-ATT-.YYYY.-",
+   "reqd": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "in_global_search": 1,
+   "in_standard_filter": 1,
+   "label": "Employee",
+   "oldfieldname": "employee",
+   "oldfieldtype": "Link",
+   "options": "Employee",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fetch_from": "employee.employee_name",
+   "fieldname": "employee_name",
+   "fieldtype": "Data",
+   "in_global_search": 1,
+   "label": "Employee Name",
+   "oldfieldname": "employee_name",
+   "oldfieldtype": "Data",
+   "read_only": 1
+  },
+  {
+   "fieldname": "working_hours",
+   "fieldtype": "Float",
+   "label": "Working Hours",
+   "precision": "1"
+  },
+  {
+   "allow_on_submit": 1,
+   "default": "Present",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Status",
+   "no_copy": 1,
+   "oldfieldname": "status",
+   "oldfieldtype": "Select",
+   "options": "\nPresent\nAbsent\nOn Leave\nHalf Day\nWork From Home\nHoliday",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "depends_on": "eval:in_list([\"On Leave\", \"Half Day\"], doc.status)",
+   "fieldname": "leave_type",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Leave Type",
+   "mandatory_depends_on": "eval:in_list([\"On Leave\", \"Half Day\"], doc.status)",
+   "oldfieldname": "leave_type",
+   "oldfieldtype": "Link",
+   "options": "Leave Type"
+  },
+  {
+   "fieldname": "leave_application",
+   "fieldtype": "Link",
+   "label": "Leave Application",
+   "mandatory_depends_on": "eval:doc.status == \"On Leave\"",
+   "no_copy": 1,
+   "options": "Leave Application",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break0",
+   "fieldtype": "Column Break",
+   "oldfieldtype": "Column Break",
+   "width": "50%"
+  },
+  {
+   "fieldname": "attendance_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Attendance Date",
+   "oldfieldname": "attendance_date",
+   "oldfieldtype": "Date",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "employee.company",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "oldfieldname": "company",
+   "oldfieldtype": "Link",
+   "options": "Company",
+   "read_only": 1,
+   "remember_last_selected_value": 1,
+   "reqd": 1
+  },
+  {
+   "fetch_from": "employee.department",
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "label": "Department",
+   "options": "Department",
+   "read_only": 1
+  },
+  {
+   "fieldname": "attendance_request",
+   "fieldtype": "Link",
+   "label": "Attendance Request",
+   "options": "Attendance Request",
+   "read_only": 1
+  },
+  {
+   "fieldname": "details_section",
+   "fieldtype": "Section Break",
+   "label": "Details"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "shift",
+   "fieldtype": "Link",
+   "label": "Shift",
+   "options": "Shift Type"
+  },
+  {
+   "depends_on": "shift",
+   "fieldname": "in_time",
+   "fieldtype": "Datetime",
+   "label": "In Time"
+  },
+  {
+   "depends_on": "shift",
+   "fieldname": "out_time",
+   "fieldtype": "Datetime",
+   "label": "Out Time"
+  },
+  {
+   "fieldname": "column_break_18",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "late_entry",
+   "fieldtype": "Check",
+   "label": "Late Entry"
+  },
+  {
+   "default": "0",
+   "fieldname": "early_exit",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "label": "Early Exit"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Holiday Attendance",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Holiday Attendance",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fetch_from": "employee.custom_employee_category",
+   "fetch_if_empty": 1,
+   "fieldname": "employee_category",
+   "fieldtype": "Data",
+   "label": "Employee Category"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "on_duty_application",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "On Duty Application",
+   "options": "On Duty Application"
+  },
+  {
+   "fetch_from": "on_duty_application.od_time",
+   "fetch_if_empty": 1,
+   "fieldname": "od_time",
+   "fieldtype": "Float",
+   "label": "OD Time"
+  },
+  {
+   "fieldname": "miss_punch_application",
+   "fieldtype": "Link",
+   "label": "Miss Punch Application",
+   "options": "Miss Punch Application"
+  },
+  {
+   "fieldname": "assigned_shift",
+   "fieldtype": "Link",
+   "label": "Assigned Shift",
+   "options": "Shift Type"
+  },
+  {
+   "default": "0",
+   "fieldname": "comp_off",
+   "fieldtype": "Check",
+   "label": "Comp Off"
+  },
+  {
+   "fieldname": "late_entry_time",
+   "fieldtype": "Time",
+   "label": "Late Entry Time"
+  },
+  {
+   "fieldname": "early_out_time",
+   "fieldtype": "Time",
+   "label": "Early out Time"
+  },
+  {
+   "default": "05:00:00",
+   "fieldname": "comp_off_ot",
+   "fieldtype": "Time",
+   "label": "Comp off OT"
+  },
+  {
+   "default": "NO",
+   "fieldname": "compoff_status",
+   "fieldtype": "Data",
+   "label": "Compoff Status"
+  },
+  {
+   "fieldname": "section_break_zdhs",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "extra_hours",
+   "fieldtype": "Float",
+   "label": "Extra Hours"
+  },
+  {
+   "fieldname": "extra_hours_total",
+   "fieldtype": "Time",
+   "label": "Extra Hours Total"
+  },
+  {
+   "fieldname": "over_time_hours",
+   "fieldtype": "Float",
+   "label": "Over Time Hours"
+  },
+  {
+   "fieldname": "column_break_ycik",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "total_working_hours",
+   "fieldtype": "Time",
+   "label": "Total Working Hours"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "ot_hours",
+   "fieldtype": "Time",
+   "label": "OT Hours"
+  },
+  {
+   "fieldname": "hours",
+   "fieldtype": "Data",
+   "label": "Hours"
+  },
+  {
+   "fieldname": "column_break_tnve",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "attendance_permission",
+   "fieldtype": "Link",
+   "label": "Attendance Permission",
+   "options": "Permission Request"
+  },
+  {
+   "fieldname": "permission_hour",
+   "fieldtype": "Data",
+   "label": "Permission Hour"
+  },
+  {
+   "default": "0",
+   "fieldname": "regularize_marked",
+   "fieldtype": "Check",
+   "label": "Regularize Marked"
+  },
+  {
+   "fieldname": "attendance_regularize",
+   "fieldtype": "Link",
+   "label": "Attendance Regularize",
+   "options": "Attendance Regularize"
+  },
+  {
+   "fieldname": "regularize",
+   "fieldtype": "Link",
+   "label": "Regularize",
+   "options": "Regularize"
+  },
+  {
+   "fieldname": "regularize_holiday_status",
+   "fieldtype": "Data",
+   "label": "Regularize Holiday Status"
+  }
+ ],
+ "icon": "fa fa-ok",
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2025-05-23 12:43:48.063457",
+ "modified_by": "Administrator",
+ "module": "IR",
+ "name": "Holiday Attendance",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "import": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR User",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  }
+ ],
+ "search_fields": "employee,employee_name,attendance_date,status",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "employee_name",
+ "track_changes": 1
+}

@@ -71,9 +71,12 @@ class OnDutyApplication(Document):
             att = frappe.db.exists("Attendance",{"attendance_date":self.from_date,"employee":self.employee,"docstatus":["!=","2"]})
             if att:
                 doc = frappe.get_doc("Attendance",att)
+                doc.custom_od_in_time = self.from_time
+                doc.custom_od_out_time = self.to_time
                 if doc.docstatus == 0:
                     if self.from_date_session=="Full Day":
                         if doc.in_time and doc.out_time:
+                            
                             wh = time_diff_in_hours(doc.out_time,doc.in_time)
                             diff=time_diff_in_hours(self.to_time,self.from_time)
                             totwh=float(wh)+float(diff)
@@ -134,6 +137,8 @@ class OnDutyApplication(Document):
                         doc.submit()
                         frappe.db.commit()
                 elif doc.docstatus == 1:
+                    doc.custom_od_in_time = self.from_time
+                    doc.custom_od_out_time = self.to_time
                     # doc.cancel()
                     # doc = frappe.new_doc("Attendance")
                     # doc.employee = self.employee
@@ -203,6 +208,8 @@ class OnDutyApplication(Document):
                 doc=frappe.new_doc('Attendance')
                 doc.employee=self.employee
                 doc.attendance_date=self.from_date
+                doc.custom_od_in_time = self.from_time
+                doc.custom_od_out_time = self.to_time
                 if self.from_date_session=="Full Day":
                     if doc.in_time and doc.out_time:
                         wh = time_diff_in_hours(doc.out_time,doc.in_time)
@@ -293,7 +300,7 @@ class OnDutyApplication(Document):
             if attendance_obj.docstatus ==1:
                 attendance_obj.cancel()
             if attendance_obj.docstatus ==0:
-                frappe.db.sql("""DELETE FROM `tabAttendance` WHERE custom_on_duty_application = %s""", (self.name))
+                frappe.db.sql(""" Update  `tabAttendance` Set custom_on_duty_application = "" WHERE name = %s""", (attendance_obj.name,), as_dict=True)
                 to_date = add_days(self.from_date,1)
                 update_on_duty(self.from_date, to_date, self.employee)
                 

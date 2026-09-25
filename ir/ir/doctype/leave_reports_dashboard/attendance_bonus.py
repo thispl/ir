@@ -215,7 +215,7 @@ def get_data(args):
         if emp.custom_employee_category == "White Collar":
             attendance_bonus = 0
         else:
-            attendance_bonus = 300 if total_present_days == total_days else 0
+            attendance_bonus = 500 if total_present_days == total_days else 0
 
         if attendance_bonus > 0:
             data.append([index, emp_id, emp_name, cc, account_no, attendance_bonus])
@@ -235,5 +235,17 @@ def get_employees(from_date):
         WHERE custom_normal_employee = 1 AND status = 'Left' 
         AND relieving_date >= %s
     """, (from_date), as_dict=True)
+    
+    abscond_employees = frappe.db.sql(""" 
+        SELECT * FROM `tabEmployee`
+        WHERE custom_normal_employee = 1 AND status = 'Abscond' 
+        AND relieving_date >= %s
+    """, (from_date), as_dict=True)
 
-    return active_employees + left_employees
+    retired_employees = frappe.db.sql(""" 
+        SELECT * FROM `tabEmployee`
+        WHERE custom_normal_employee = 1 AND status = 'Retired' 
+        AND relieving_date >= %s
+    """, (from_date), as_dict=True)
+
+    return active_employees + left_employees + abscond_employees + retired_employees

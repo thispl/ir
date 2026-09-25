@@ -42,7 +42,7 @@ frappe.ui.form.on('Agency Approval', {
 				"args": {
 					"doctype": "Leave Application",
 					"filters": [
-						['workflow_state', '=', 'HR Pending'],
+						['workflow_state', 'in', ['HR Pending', 'FM Pending']],
 					],
 					
 					'field':['*'],
@@ -120,6 +120,18 @@ frappe.ui.form.on('Agency Approval', {
 							})
 							
 						}
+						if (d.workflow_state == 'FM Pending') {
+							frappe.msgprint(__("The Leave Application {0} has been Approved", [d.leave_application]));
+							frm.call('submit_leave_doc', {
+								doctype: "Leave Application",
+								name: d.leave_application,
+								workflow_state: 'FM Pending'
+							}).then(r => {
+								frm.refresh_field('la_approval')
+								frm.get_field("la_approval").grid.grid_rows[d.idx - 1].remove();
+							})
+							
+						}
 					}
 				})
 			}).addClass('btn-primary').css({ "margin-left": "10px", "margin-right": "10px" })
@@ -132,7 +144,7 @@ frappe.ui.form.on('Agency Approval', {
 				"args": {
 					"doctype": "Permission Request",
 					"filters": [
-						['workflow_state', '=', 'HR Pending'],
+						['workflow_state', 'in', ['HR Pending', 'FM Pending']],
 					],
 					'field':['*'],
 					
@@ -205,6 +217,16 @@ frappe.ui.form.on('Agency Approval', {
 							frm.get_field("pr_approval").grid.grid_rows[d.idx - 1].remove();
 						})
 					}
+					if (d.workflow_state == 'FM Pending') {
+						frappe.msgprint(__("The Permission Request {0} has been Approved", [d.permission_request]));
+						frm.call('submit_doc', {
+							doctype: "Permission Request",
+							name: d.permission_request,
+							workflow_state: 'FM Pending'
+						}).then(r => {
+							frm.get_field("pr_approval").grid.grid_rows[d.idx - 1].remove();
+						})
+					}
 				}
 			})
 		}).addClass('btn-primary').css({ "margin-left": "10px", "margin-right": "10px" })
@@ -216,7 +238,7 @@ frappe.ui.form.on('Agency Approval', {
 				"args": {
 					"doctype": "Miss Punch Application",
 					"filters": [
-						['workflow_state', '=', 'HR Pending'],
+						['workflow_state', 'in', ['HR Pending', 'FM Pending']]
 					],
 					'field':['*'],
 					limit_page_length: 500
@@ -280,6 +302,16 @@ frappe.ui.form.on('Agency Approval', {
 								frm.get_field("mp_approval").grid.grid_rows[d.idx - 1].remove();
 							})
 						}
+						if (d.workflow_state == "FM Pending") {
+							frappe.msgprint(__("The Miss Punch Application {0} has been Approved", [d.miss_punch_application]));
+							frm.call('submit_miss_punch_doc', {
+								doctype: "Miss Punch Application",
+								name: d.miss_punch_application,
+								workflow_state: 'FM Pending'
+							}).then(r => {
+								frm.get_field("mp_approval").grid.grid_rows[d.idx - 1].remove();
+							})
+						}
 					}
 				})
 		}).addClass('btn-primary').css({ "margin-left": "10px", "margin-right": "10px" })
@@ -292,7 +324,7 @@ frappe.ui.form.on('Agency Approval', {
 				"args": {
 					"doctype": "On Duty Application",
 					"filters": [
-						['workflow_state', '=', 'HR Pending'],
+						['workflow_state', 'in', ['HR Pending', 'FM Pending']],
 					],
 					'field':['*'],
 					limit_page_length: 500
@@ -362,7 +394,16 @@ frappe.ui.form.on('Agency Approval', {
 								frm.get_field("pr_approval").grid.grid_rows[d.idx - 1].remove();
 							})
 						}
-						
+						if (d.workflow_state == 'FM Pending') {
+							frappe.msgprint(__("The On Duty Application {0} has been Approved", [d.on_duty_application]));
+							frm.call('submit_doc', {
+								doctype: "On Duty Application",
+								name: d.on_duty_application,
+								workflow_state: 'FM Pending'
+							}).then(r => {
+								frm.get_field("pr_approval").grid.grid_rows[d.idx - 1].remove();
+							})
+						}
 					}
 				})
 			}).addClass('btn-primary').css({ "margin-left": "10px", "margin-right": "10px" })
@@ -375,7 +416,7 @@ frappe.ui.form.on('Agency Approval', {
 				"args": {
 					"doctype": "Over Time Request",
 					"filters": [
-						['workflow_state', '=', 'HR Pending'],
+						['workflow_state', 'in', ['HR Pending', 'FM Pending']],
 						['agency_employee','=',1]
 						// ['first_manager', '=', frappe.session.user]
 					],
@@ -392,6 +433,8 @@ frappe.ui.form.on('Agency Approval', {
 								"doctype": "Over Time Request",
 								"name": d.name
 							},
+							freeze: true,
+							freeze_message: "Loading...",
 							callback(r) {
 								if ( r.message.ot_hour != '0:00:00'){
 									frm.add_child('ot_approval', {
@@ -450,6 +493,16 @@ frappe.ui.form.on('Agency Approval', {
 								frm.get_field("ot_approval").grid.grid_rows[d.idx - 1].remove();
 							})
 						}
+						if (d.workflow_state == 'FM Pending') {
+							frappe.msgprint(__("The Over Time Request {0} has been Approved", [d.overtime_request]));
+							frm.call('submit_doc', {
+								doctype: "Over Time Request",
+								name: d.overtime_request,
+								workflow_state: 'FM Pending'
+							}).then(r => {
+								frm.get_field("ot_approval").grid.grid_rows[d.idx - 1].remove();
+							})
+						}
 					}
 				})
 			}).addClass('btn-primary').css({ "margin-left": "10px", "margin-right": "10px" })
@@ -461,7 +514,7 @@ frappe.ui.form.on('Agency Approval', {
 					"args": {
 						"doctype": "Shift Request",
 						"filters": [
-							['workflow_state', '=', 'HR Pending'],
+							['workflow_state', 'in', ['HR Pending', 'FM Pending']],
 						],
 						'field':['*'],
 						limit_page_length: 500
@@ -574,7 +627,7 @@ frappe.ui.form.on('Agency Approval', {
 				"args": {
 					"doctype": "Leave Application",
 					"filters": [
-						['workflow_state', '=', 'HR Pending'],
+						['workflow_state', 'in', ['HR Pending', 'FM Pending']],
 						['employee','!=',r.message.name]
 					],
 					
@@ -668,7 +721,7 @@ frappe.ui.form.on('Agency Approval', {
 				"args": {
 					"doctype": "Permission Request",
 					"filters": [
-						['workflow_state', '=', 'HR Pending'],
+						['workflow_state', 'in', ['HR Pending', 'FM Pending']],
 						['employee','!=',r.message.name]
 					],
 					'field':['*'],
@@ -742,6 +795,17 @@ frappe.ui.form.on('Agency Approval', {
 							frm.get_field("pr_approval").grid.grid_rows[d.idx - 1].remove();
 						})
 					}
+					if (d.workflow_state == 'FM Pending') {
+						frappe.msgprint(__("The Permission Request {0} has been Approved", [d.permission_request]));
+						frm.call('submit_doc', {
+							doctype: "Permission Request",
+							name: d.permission_request,
+							workflow_state: 'FM Pending'
+						}).then(r => {
+							frm.get_field("pr_approval").grid.grid_rows[d.idx - 1].remove();
+						})
+					}
+
 				}
 			})
 		}).addClass('btn-primary').css({ "margin-left": "10px", "margin-right": "10px" })
@@ -755,7 +819,7 @@ frappe.ui.form.on('Agency Approval', {
 				"args": {
 					"doctype": "Miss Punch Application",
 					"filters": [
-						['workflow_state', '=', 'HR Pending'],
+						['workflow_state', 'in', ['HR Pending', 'FM Pending']],
 						['employee','!=',r.message.name]
 					],
 					'field':['*'],
@@ -835,7 +899,7 @@ frappe.ui.form.on('Agency Approval', {
 				"args": {
 					"doctype": "On Duty Application",
 					"filters": [
-						['workflow_state', '=', 'HR Pending'],
+						['workflow_state', 'in', ['HR Pending', 'FM Pending']],
 						['employee','!=',r.message.name]
 					],
 					'field':['*'],
@@ -907,7 +971,16 @@ frappe.ui.form.on('Agency Approval', {
 								frm.get_field("pr_approval").grid.grid_rows[d.idx - 1].remove();
 							})
 						}
-						
+						if (d.workflow_state == 'FM Pending') {
+							frappe.msgprint(__("The On Duty Application {0} has been Approved", [d.on_duty_application]));
+							frm.call('submit_doc', {
+								doctype: "On Duty Application",
+								name: d.on_duty_application,
+								workflow_state: 'FM Pending'
+							}).then(r => {
+								frm.get_field("pr_approval").grid.grid_rows[d.idx - 1].remove();
+							})
+						}
 					}
 				})
 			}).addClass('btn-primary').css({ "margin-left": "10px", "margin-right": "10px" })
@@ -922,7 +995,7 @@ frappe.ui.form.on('Agency Approval', {
 				"args": {
 					"doctype": "Over Time Request",
 					"filters": [
-						['workflow_state', '=', 'HR Pending'],
+						['workflow_state', 'in', ['HR Pending', 'FM Pending']],
 						['employee','!=',r.message.name],
 						['agency_employee','=',1]
 					],
@@ -939,6 +1012,8 @@ frappe.ui.form.on('Agency Approval', {
 								"doctype": "Over Time Request",
 								"name": d.name
 							},
+							freeze: true,
+							freeze_message: "Loading...",
 							callback(r) {
 								if (r.message.ot_hour != '0:00:00'){
 									frm.add_child('ot_approval', {
@@ -998,6 +1073,16 @@ frappe.ui.form.on('Agency Approval', {
 								frm.get_field("ot_approval").grid.grid_rows[d.idx - 1].remove();
 							})
 						}
+						if (d.workflow_state == 'FM Pending') {
+							frappe.msgprint(__("The Over Time Request {0} has been Approved", [d.overtime_request]));
+							frm.call('submit_doc', {
+								doctype: "Over Time Request",
+								name: d.overtime_request,
+								workflow_state: 'FM Pending'
+							}).then(r => {
+								frm.get_field("ot_approval").grid.grid_rows[d.idx - 1].remove();
+							})
+						}
 					}
 				})
 			}).addClass('btn-primary').css({ "margin-left": "10px", "margin-right": "10px" })
@@ -1011,7 +1096,7 @@ frappe.ui.form.on('Agency Approval', {
 					"args": {
 						"doctype": "Shift Request",
 						"filters": [
-							['workflow_state', '=', 'HR Pending'],
+							['workflow_state', 'in', ['HR Pending', 'FM Pending']],
 							['employee','!=',r.message.name]
 						],
 						'field':['*'],

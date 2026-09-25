@@ -20,7 +20,9 @@
   "epf",
   "gst",
   "pan",
+  "sac_code",
   "including_holiday",
+  "consultant",
   "wages_section",
   "billing_rate_per_manday",
   "column_break_mdbv",
@@ -164,11 +166,22 @@
    "fieldname": "including_holiday",
    "fieldtype": "Check",
    "label": "Including Holiday"
+  },
+  {
+   "fieldname": "sac_code",
+   "fieldtype": "Data",
+   "label": "SAC Code"
+  },
+  {
+   "default": "0",
+   "fieldname": "consultant",
+   "fieldtype": "Check",
+   "label": "Consultant"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-02-20 15:46:16.592068",
+ "modified": "2025-06-03 17:10:22.507572",
  "modified_by": "Administrator",
  "module": "IR",
  "name": "Agency",

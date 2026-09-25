@@ -8,7 +8,7 @@ def mark_checkin(**args):
 			ec.employee = emp.name
 			ec.time = args['time']
 			ec.device_id = args['device_id']
-			if args['logtype']=='Walk-IN' or args['logtype']=='Bike-IN':
+			if args['logtype']=='Walk-IN' or args['logtype']=='Bike-IN' or args['logtype']=='Canteen':
 				ec.log_type = 'IN'
 			else:
 				ec.log_type ='OUT'
@@ -20,8 +20,8 @@ def mark_checkin(**args):
 			ec = frappe.new_doc('Unregistered Employee Checkin')
 			ec.biometric_pin = args['employee'].upper()
 			ec.biometric_time = args['time']
-			ec.locationdevice_id = args['device_id']
-			if args['logtype']=='Walk-IN' or args['logtype']=='Bike-IN':
+			ec.location_device_id = args['device_id']
+			if args['logtype']=='Walk-IN' or args['logtype']=='Bike-IN' or args['logtype']=='Canteen':
 				ec.log_type = 'IN'
 			else: 
 				ec.log_type = 'OUT'

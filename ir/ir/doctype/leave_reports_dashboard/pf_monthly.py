@@ -83,7 +83,7 @@ def add_headers(ws, headers, row_num, font, fill, alignment, border, merge_range
             ws.merge_cells(start_row=start_row, start_column=start_col, end_row=end_row, end_column=end_col)
 
 def gather_employee_data(from_date, to_date):
-    salary_slips = frappe.db.get_all('Salary Slip', filters={'docstatus': ('!=', '2'), 'custom_agency': '', 'start_date': from_date, 'end_date': to_date}, fields=['name', 'employee_name', 'employee', 'custom_agency'])
+    salary_slips = frappe.db.get_all('Salary Slip', filters={'docstatus': ('!=', '2'), 'custom_agency': '', 'start_date': from_date, 'end_date': to_date}, fields=['name', 'employee_name', 'employee', 'custom_agency','gross_pay'])
     employee_ids = [slip['employee'] for slip in salary_slips]
     employee_data = {emp['name']: emp for emp in frappe.db.get_all('Employee', filters={'name': ('in', employee_ids)}, fields=['name', 'uan_no', 'payroll_cost_center', 'custom_basic', 'custom_not_applicable_for_pension'])}
 
@@ -99,12 +99,12 @@ def gather_employee_data(from_date, to_date):
         custom_not_applicable_for_pension = employee_info['custom_not_applicable_for_pension']
         actual_basic_salary = min(custom_basic_salary, 15000)  # Cap at 15,000
 
-        pf_deduction = next((e['amount'] for e in earnings if e['salary_component'] == 'Deduction PF'), 0)
+        pf_deduction = next((e['amount'] for e in earnings if e['salary_component'] == 'EPF'), 0)
         eared_basic = next((e['amount'] for e in earnings if e['salary_component'] == 'Basic'), 0)
         epf_contribution = actual_basic_salary  # Employer PF Contribution
         
         
-        if eared_basic >= 15000:
+        if slip['gross_pay'] >= 21000:
             basic = 15000
         else:
             basic = eared_basic

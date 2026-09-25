@@ -227,8 +227,8 @@ def get_columns(earning_types, ded_types):
 	]
 
 	# Define the order of earnings and deductions
-	ordered_earnings = ["Basic", "House Rent Allowance", "Travelling Allowance", "CCA","Other Earn","Other","Earning Income Tax","Salary Arrear", "Special Allowance", "OT","OT Arrear"]
-	ordered_deductions = ["Deduction PF", "Deduction ESI","Other/ Advance Deduction","Professional Tax", "Tax Deducted Source", "Canteen", "Labour Welfare Fund" , "LIC"]
+	ordered_earnings = ["Basic + DA", "House Rent Allowance", "Travelling Allowance","Bonus", "CCA","Other Earn","Other","Earning Income Tax","Salary Arrear", "Special Allowance", "Over Time","OT Arrear"]
+	ordered_deductions = ["EPF", "ESI","Other/ Advance Deduction","Professional Tax", "Tax Deducted Source", "Canteen", "Labour Welfare Fund" , "LIC"]
 
 	# Add earnings in the specified order if they exist in earning_types
 	for earning in ordered_earnings:

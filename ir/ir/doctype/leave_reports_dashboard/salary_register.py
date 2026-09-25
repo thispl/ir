@@ -5,6 +5,7 @@ from openpyxl import Workbook
 from openpyxl.styles import Font, Alignment, Border, Side
 from six import BytesIO
 from datetime import datetime
+import calendar
 
 @frappe.whitelist()
 def download_salary_register():
@@ -36,8 +37,8 @@ def make_xlsx(sheet_name=None):
     
     # Header row formatting for bold text
     header = ["SI. NO", "Emp ID", "Employee Name", "Employee Category","Cost Center", "Group", "Pay Days", 
-             "Present Days", "BASIC+DA", "HRA", "Travel", "CCA", "Other Earn", "Other","Income Tax","Salary Arrear", "Spl Allowa", "OT1", "Total Earnings", 
-             "PF", "ESI","Other/ Advance Deduction", "Professional Tax", "TDS", "Canteen","Labour Welfare Fund", "LIC", "Total Deductions", "Net Amount"]
+             "Present Days", "BASIC+DA", "HRA", "Travel", "Bonus","CCA","Other Earn", "Other","Income Tax","Salary Arrear", "Spl Allowa", "OT1","OT Arrear","Total Earnings", 
+             "PF", "ESI","Other/ Advance Deduction", "Professional Tax", "TDS", "Canteen","Labour Welfare Fund", "LIC", "Total Deductions", "Net Amount","Attendance Bonus"]
     
     row_index = 5
     for col_index, header_cell in enumerate(header, start=1):
@@ -72,7 +73,7 @@ def make_xlsx(sheet_name=None):
             row_index += 1
             
         elif isinstance(row, str) and row == "Grey Collar" and not grey_collar_added:
-            ws.merge_cells(start_row=row_index, start_column=1, end_row=row_index, end_column=23)
+            ws.merge_cells(start_row=row_index, start_column=1, end_row=row_index, end_column=24)
             ws.cell(row=row_index, column=1).value = "Grey Collar"
             ws.cell(row=row_index, column=1).alignment = Alignment(horizontal='left', vertical='center')
             ws.cell(row=row_index, column=1).font = Font(bold=True, size=12)
@@ -157,7 +158,7 @@ def get_data(args):
     category = ['White Collar', 'Blue Collar', 'Grey Collar']
     
     grand_total = []
-    g_total_other_advance = g_total_income_tax = g_total_salary_arrear = g_total_pay_days = g_total_present_days = g_total_basic = g_total_hra = g_total_travelling = g_total_cca = g_total_pf = g_total_tds = g_total_canteen = g_total_lwf = g_total_lic = g_earn_total = g_dec_total = g_net_total = g_total_ot = g_total_esi = g_total_pt = g_total_other= g_total_earn= g_total_spe= 0
+    g_total_other_advance = g_total_ot_arrear =g_total_bonus= g_total_bo = g_total_income_tax = g_total_salary_arrear = g_total_pay_days = g_total_present_days = g_total_basic = g_total_hra = g_total_travelling = g_total_cca = g_total_pf = g_total_tds = g_total_canteen = g_total_lwf = g_total_lic = g_earn_total = g_dec_total = g_net_total = g_total_ot = g_total_esi = g_total_pt = g_total_other= g_total_earn= g_total_spe= 0
     
     for cat in category:
         salary_slips = frappe.db.sql(""" 
@@ -167,16 +168,59 @@ def get_data(args):
             AND docstatus != 2 AND custom_employee_category = %s
         """, (from_date, to_date, cat), as_dict=True)
         
-        total_other_advance = total_income_tax = total_salary_arrear = total_pay_days = total_present_days = total_basic = total_hra = total_travelling = total_cca = total_pf = total_tds = total_canteen = total_lwf =  total_lic = earn_total = dec_total = net_total = total_ot = total_esi = total_pt = total_other=total_earn=total_spe= 0
+        total_other_advance = total_ot_arrear = total_bonus = total_bo = total_income_tax = total_salary_arrear = total_pay_days = total_present_days = total_basic = total_hra = total_travelling = total_cca = total_pf = total_tds = total_canteen = total_lwf =  total_lic = earn_total = dec_total = net_total = total_ot = total_esi = total_pt = total_other=total_earn=total_spe= 0
         
         index = 0
         sub_total = []
         data.append(cat)  # Only append category once
-        
+        from_date_obj = datetime.strptime(args["from_date"], '%Y-%m-%d')
+        _, total_days = calendar.monthrange(from_date_obj.year, from_date_obj.month)
         for s in salary_slips:
+            present_days = frappe.db.sql(""" 
+                SELECT COUNT(status) AS present_days
+                FROM `tabAttendance`
+                WHERE attendance_date BETWEEN %s AND %s
+                AND docstatus != 2 AND employee = %s
+                AND status = 'Present'
+            """, (from_date, to_date,s['employee']), as_dict=True)[0].get("present_days", 0)
+
+            paid_days = frappe.db.sql(""" 
+                SELECT COUNT(status) AS paid_days
+                FROM `tabAttendance`
+                WHERE attendance_date BETWEEN %s AND %s
+                AND docstatus != 2 AND employee = %s
+                AND status = 'On Leave' AND leave_type != 'Leave Without Pay'
+            """, (from_date, to_date,s['employee']), as_dict=True)[0].get("paid_days", 0)
+
+            holidays = frappe.db.sql(""" 
+                SELECT holiday_date
+                FROM `tabHoliday`
+                WHERE parent = %s AND holiday_date BETWEEN %s AND %s
+            """, (
+                frappe.db.get_value('Employee', {'name': s['employee']}, 'holiday_list'),
+                args["from_date"],
+                args["to_date"],
+            ), as_dict=True)
+
+            comp_off_days = sum(1 for h in holidays if any(
+                a.attendance_date == h.holiday_date for a in frappe.db.sql(""" 
+                    SELECT attendance_date
+                    FROM `tabAttendance`
+                    WHERE attendance_date BETWEEN %s AND %s
+                    AND docstatus != 2 AND employee = %s
+                    AND (status = 'Present' OR status = 'On Leave')
+                """, (from_date, to_date,s['employee']), as_dict=True)
+            ))
+
+            total_present_days = present_days + len(holidays) - comp_off_days
+            if s['custom_employee_category'] == "White Collar":
+                bonus = 0
+            else:
+                bonus = 500 if total_present_days == total_days else 0
             if not isinstance(s, dict):
                 continue
-
+            
+            
             emp_data = frappe.get_list(
                 "Employee",
                 filters={"name": s['employee']},
@@ -193,8 +237,8 @@ def get_data(args):
             })
 
             components = [
-                "Basic", "House Rent Allowance", "Travelling Allowance", "CCA","Other Earn", "Other","Earning Income Tax","Salary Arrear", "Special Allowance",
-                "OT", "Total Earning", "Deduction PF", "Deduction ESI","Other/ Advance Deduction", "Professional Tax", "Tax Deducted Source", "Canteen","Labour Welfare Fund", "LIC"
+                "Basic + DA", "House Rent Allowance", "Travelling Allowance","Bonus", "CCA","Other Earn", "Other","Earning Income Tax","Salary Arrear", "Special Allowance",
+                "Over Time", "OT Arrear","Total Earning", "EPF", "ESI","Professional Tax","Other/ Advance Deduction", "Tax Deducted Source", "Canteen","Labour Welfare Fund", "LIC"
             ]
 
             salary_details = {}
@@ -202,8 +246,8 @@ def get_data(args):
                 salary_amount = frappe.get_value("Salary Detail", {'parent': s['name'], 'salary_component': comp}, 'amount') or 0.0
                 salary_details[comp] = salary_amount
 
-            total_earnings = sum(salary_details.get(comp, 0.0) for comp in ["Basic", "House Rent Allowance", "Travelling Allowance", "CCA", "Other"])
-         
+            total_earnings = sum(salary_details.get(comp, 0.0) for comp in ["Basic + DA", "House Rent Allowance", "Travelling Allowance", "CCA", "Other"])
+            
             index += 1
 
             row = [
@@ -215,19 +259,21 @@ def get_data(args):
                 emp['custom_group'],
                 s['payment_days'], 
                 s.get('custom_present_days_holiday', 0), 
-                salary_details.get("Basic", 0),
+                salary_details.get("Basic + DA", 0),
                 salary_details.get("House Rent Allowance", 0), 
                 salary_details.get("Travelling Allowance", 0),
+                salary_details.get("Bonus",0),
                 salary_details.get("CCA", 0),
                 salary_details.get("Other Earn", 0),
                 salary_details.get("Other", 0),
                 salary_details.get("Earning Income Tax", 0),
                 salary_details.get("Salary Arrear", 0),
                 salary_details.get("Special Allowance", 0),
-                salary_details.get("OT", 0),
+                salary_details.get("Over Time", 0),
+                salary_details.get("OT Arrear", 0),
                 s['gross_pay'],
-                salary_details.get("Deduction PF", 0), 
-                salary_details.get("Deduction ESI", 0),
+                salary_details.get("EPF", 0), 
+                salary_details.get("ESI", 0),
                 salary_details.get("Other/ Advance Deduction",0),
                 salary_details.get("Professional Tax", 0), 
                 salary_details.get("Tax Deducted Source", 0),
@@ -235,24 +281,28 @@ def get_data(args):
                 salary_details.get("Labour Welfare Fund", 0), 
                 salary_details.get("LIC", 0), 
                 s['total_deduction'], 
-                s['net_pay']
+                s['net_pay'],
+                bonus
             ]
             data.append(row)
             total_pay_days += s['payment_days']
             total_present_days += s.get('custom_present_days_holiday', 0)
-            total_basic += salary_details.get("Basic", 0)
+            total_basic += salary_details.get("Basic + DA", 0)
             total_hra += salary_details.get("House Rent Allowance", 0)
             total_travelling += salary_details.get("Travelling Allowance", 0)
+            total_bo += salary_details.get("Bonus",0)
             total_cca += salary_details.get("CCA", 0)
+            total_bonus += bonus
             total_earn+=salary_details.get("Other Earn", 0)
             total_other+=salary_details.get("Other", 0)
             total_spe+=salary_details.get("Special Allowance", 0)
             total_income_tax+=salary_details.get("Earning Income Tax", 0)
             total_salary_arrear+=salary_details.get("Salary Arrear", 0)
-            total_ot += salary_details.get("OT", 0)
+            total_ot += salary_details.get("Over Time", 0)
+            total_ot_arrear += salary_details.get("OT Arrear", 0)
             earn_total += s['gross_pay']
-            total_pf += salary_details.get("Deduction PF", 0)
-            total_esi += salary_details.get("Deduction ESI", 0)
+            total_pf += salary_details.get("EPF", 0)
+            total_esi += salary_details.get("ESI", 0)
             total_other_advance += salary_details.get("Other/ Advance Deduction",0)
             total_pt += salary_details.get("Professional Tax", 0)
             total_tds += salary_details.get("Tax Deducted Source", 0)
@@ -264,19 +314,22 @@ def get_data(args):
             
             g_total_pay_days += s['payment_days']
             g_total_present_days += s.get('custom_present_days_holiday', 0)
-            g_total_basic += salary_details.get("Basic", 0)
+            g_total_basic += salary_details.get("Basic + DA", 0)
             g_total_hra += salary_details.get("House Rent Allowance", 0)
             g_total_travelling += salary_details.get("Travelling Allowance", 0)
+            g_total_bo += salary_details.get("Bonus",0)
             g_total_cca += salary_details.get("CCA", 0)
+            g_total_bonus += bonus
             g_total_earn+=salary_details.get("Other Earn", 0)
             g_total_other+=salary_details.get("Other", 0)
             g_total_spe+=salary_details.get("Special Allowance", 0)
             g_total_income_tax+=salary_details.get("Earning Income Tax", 0)
             g_total_salary_arrear+=salary_details.get("Salary Arrear", 0)
-            g_total_ot += salary_details.get("OT", 0)
+            g_total_ot += salary_details.get("Over Time", 0)
+            g_total_ot_arrear += salary_details.get("OT Arrear", 0)
             g_earn_total += s['gross_pay']
-            g_total_pf += salary_details.get("Deduction PF", 0)
-            g_total_esi += salary_details.get("Deduction ESI", 0)
+            g_total_pf += salary_details.get("EPF", 0)
+            g_total_esi += salary_details.get("ESI", 0)
             g_total_other_advance += salary_details.get("Other/ Advance Deduction",0)
             g_total_pt += salary_details.get("Professional Tax", 0)
             g_total_tds += salary_details.get("Tax Deducted Source", 0)
@@ -288,14 +341,14 @@ def get_data(args):
             
         # sub_total += ["Sub Total", "", "", "", "", total_pay_days, total_present_days, total_basic, total_hra, total_travelling, total_cca,
         #                 "", "", "", total_ot, earn_total, total_pf, total_esi, total_pt, total_tds, total_canteen,total_lwf, total_lic, dec_total, net_total]
-        sub_total += ["Sub Total", "", "", "", "","",total_pay_days, total_present_days, total_basic, total_hra, total_travelling, total_cca,
-                      total_earn,total_other,total_income_tax,total_salary_arrear,total_spe,total_ot, earn_total, total_pf, total_esi,total_other_advance, total_pt, total_tds, total_canteen,total_lwf, total_lic, dec_total, net_total]
+        sub_total += ["Sub Total", "", "", "", "","",total_pay_days, total_present_days, total_basic, total_hra, total_travelling, total_bo,total_cca,
+                      total_earn,total_other,total_income_tax,total_salary_arrear,total_spe,total_ot,total_ot_arrear, earn_total, total_pf, total_esi,total_other_advance, total_pt, total_tds, total_canteen,total_lwf, total_lic, dec_total, net_total,total_bonus]
         data.append(sub_total)
             
     # grand_total += ["Grand Total", "", "", "", "", g_total_pay_days, g_total_present_days, g_total_basic, g_total_hra, g_total_travelling, g_total_cca,
     #                     "", "", "", g_total_ot, g_earn_total, g_total_pf, g_total_esi, g_total_pt, g_total_tds, g_total_canteen,g_total_lwf, g_total_lic, g_dec_total, g_net_total]
-    grand_total += ["Grand Total", "", "", "", "","", g_total_pay_days, g_total_present_days, g_total_basic, g_total_hra, g_total_travelling, g_total_cca,
-                        g_total_earn,g_total_other,g_total_income_tax,g_total_salary_arrear,g_total_spe, g_total_ot, g_earn_total, g_total_pf, g_total_esi,g_total_other_advance, g_total_pt, g_total_tds, g_total_canteen,g_total_lwf, g_total_lic, g_dec_total, g_net_total]
+    grand_total += ["Grand Total", "", "", "", "","", g_total_pay_days, g_total_present_days, g_total_basic, g_total_hra, g_total_travelling,g_total_bo, g_total_cca,
+                        g_total_earn,g_total_other,g_total_income_tax,g_total_salary_arrear,g_total_spe, g_total_ot,g_total_ot_arrear, g_earn_total, g_total_pf, g_total_esi,g_total_other_advance, g_total_pt, g_total_tds, g_total_canteen,g_total_lwf, g_total_lic, g_dec_total, g_net_total,g_total_bonus]
     data.append(grand_total)
         
     return data

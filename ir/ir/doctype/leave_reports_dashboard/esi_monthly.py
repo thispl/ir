@@ -90,7 +90,6 @@ def gather_employee_data(from_date, to_date):
     employee_data = {
         emp['name']: emp for emp in frappe.db.get_all(
             'Employee',
-            filters={'status': 'Active'},
             fields=['name', 'payroll_cost_center', 'custom_esi_no', 'custom_is_applicable_for_esi']
         )
     }
@@ -110,7 +109,7 @@ def gather_employee_data(from_date, to_date):
         esi_no = employee_info['custom_esi_no']
         pay_days = slip['payment_days']
         gross = slip['gross_pay']
-        esi_deduction = next((e['amount'] for e in earnings if e['salary_component'] == 'Deduction ESI'), 0)
+        esi_deduction = next((e['amount'] for e in earnings if e['salary_component'] == 'ESI'), 0)
         employer_contribution = gross * 3.25 / 100
 
         # Append the row with a properly ordered index
@@ -123,7 +122,7 @@ def gather_employee_data(from_date, to_date):
             pay_days,
             gross,
             round(esi_deduction, 2),
-            math.ceil(employer_contribution)
+            round(employer_contribution)
         ])
         index += 1  # Increment the index for the next row
 

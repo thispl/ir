@@ -7,14 +7,14 @@ frappe.query_reports["Meal Count Report"] = {
 		fieldname: 'from_date',
 		label: __('From Date'),
 		fieldtype: 'Date',
-		default: frappe.datetime.now_date().split('-')[0] + '-' + frappe.datetime.now_date().split('-')[1] + '-01', // Set to the first day of the current month
+		// default: frappe.datetime.now_date().split('-')[0] + '-' + frappe.datetime.now_date().split('-')[1] + '-01', // Set to the first day of the current month
 		reqd: 1,
 	  },
 	  {
 		fieldname: 'to_date',
 		label: __('To Date'),
 		fieldtype: 'Date',
-		default: frappe.datetime.now_date().split('-')[0] + '-' + frappe.datetime.now_date().split('-')[1] + '-' + new Date(frappe.datetime.now_date().split('-')[0], frappe.datetime.now_date().split('-')[1], 0).getDate(), // Set to the last day of the current month
+		// default: frappe.datetime.now_date().split('-')[0] + '-' + frappe.datetime.now_date().split('-')[1] + '-' + new Date(frappe.datetime.now_date().split('-')[0], frappe.datetime.now_date().split('-')[1], 0).getDate(), // Set to the last day of the current month
 		reqd: 1,
 	  },
 	//   {

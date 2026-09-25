@@ -67,7 +67,7 @@ def mark_att_process_manual_for_one_month():
     return "ok"
 
 
-from ir.custom import update_ot_request
+from ir.employee_custom import update_ot_request
 @frappe.whitelist()
 def mark_att_process():
     from_date = add_days(today(),-1)  

@@ -175,4 +175,16 @@ def get_employees(from_date):
         AND relieving_date >= %s
     """, from_date, as_dict=True)
 
-    return active_employees + left_employees
+    abscond_employees = frappe.db.sql("""
+        SELECT * FROM `tabEmployee`
+        WHERE custom_normal_employee = 1 AND status = 'Abscond' 
+        AND relieving_date >= %s
+    """, from_date, as_dict=True)
+    
+    retired_employees = frappe.db.sql("""
+        SELECT * FROM `tabEmployee`
+        WHERE custom_normal_employee = 1 AND status = 'Retired' 
+        AND relieving_date >= %s
+    """, from_date, as_dict=True)
+
+    return active_employees + left_employees + abscond_employees + retired_employees

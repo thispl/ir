@@ -15,7 +15,7 @@ from frappe.utils import time_diff_in_hours
 from datetime import datetime, timedelta
 from frappe.model.document import Document
 from ir.mark_attendance import update_on_duty
-from ir.mark_attendance import mark_whs
+from ir.mark_attendance import update_att_with_employee
 
 class MissPunchApplication(Document):
     def on_submit(self):
@@ -24,11 +24,17 @@ class MissPunchApplication(Document):
             if att:
 
                 attendance = frappe.get_doc("Attendance",{'attendance_date':self.attendance_date,'employee':self.employee,'docstatus':('!=',2)})
+                
+                assigned_shift = frappe.db.get_value("Shift Assignment", {"employee": self.employee,"start_date": self.attendance_date,"docstatus": 1}, "shift_type" )
+                
                 frappe.db.set_value("Attendance",attendance.name,"in_time",self.in_time)
                 frappe.db.set_value("Attendance",attendance.name,"out_time",self.out_time)
                 frappe.db.set_value("Attendance",attendance.name,"shift",self.shift)
                 # frappe.db.set_value("Attendance",attendance.name,"status","Present")
                 frappe.db.set_value("Attendance",attendance.name,"custom_miss_punch_application",self.name)
+
+                if assigned_shift:
+                    frappe.db.set_value("Attendance", attendance.name, "custom_assigned_shift", assigned_shift)
 
                 # in_t = str(self.in_time)
                 # out_t = str(self.out_time)
@@ -55,7 +61,7 @@ class MissPunchApplication(Document):
                 to_date = add_days(start_date, 1)  # Adding 1 day to attendance_date
 
                 # Call the function with corrected arguments
-                mark_whs(start_date, to_date, self.employee)
+                update_att_with_employee(start_date, to_date, self.employee)
                 ot_calculation(self.name)
                 frappe.db.commit()
             
@@ -76,11 +82,11 @@ class MissPunchApplication(Document):
                 
                 attendance_obj.cancel()
                 to_date = add_days(self.attendance_date,1)
-                update_on_duty(self.attendance_date, to_date, self.employee)
+                update_att_with_employee(self.attendance_date, to_date, self.employee)
             if attendance_obj.docstatus ==0:
-                frappe.db.sql("""DELETE FROM `tabAttendance` WHERE custom_miss_punch_application = %s""", (self.name))
+                frappe.db.sql(""" Update  `tabAttendance` Set custom_miss_punch_application = "",custom_early_out_time = "00:00:00",custom_late_entry_time = "00:00:00" where name = %s""", (attendance_obj.name,), as_dict=True)
                 to_date = add_days(self.attendance_date,1)
-                update_on_duty(self.attendance_date, to_date, self.employee)
+                update_att_with_employee(self.attendance_date, to_date, self.employee)
 
             
             
@@ -193,8 +199,7 @@ def miss_punch_mail_alert():
         staff += "</table>"
 
     recipients = ['dilek.ulu@irecambioindia.com', 'hr@irecambioindia.com',
-    'prabakar@irecambioindia.com', 'deepak.krishnamoorthy@irecambioindia.com',
-    'anil.p@groupteampro.com','sivarenisha.m@groupteampro.com','jenisha.p@groupteampro.com','sarath.v@groupteampro.com'
+    'prabakar@irecambioindia.com', 'deepak.krishnamoorthy@irecambioindia.com'
     ]
 
     

@@ -19,21 +19,26 @@
   "address_line2",
   "contact_number1",
   "contact_number2",
+  "invoice_date",
   "column_break_cou0",
   "email",
   "esic",
   "epf",
   "gst",
+  "sac_code",
+  "invoice_number",
   "payment_details_section",
   "details",
   "section_break_2ivg",
   "total_man_days",
+  "total_lop_days",
   "total_over_time",
   "man_days_rate",
   "travel_allowance_rate",
   "total_mandays_amount",
   "total_travel_allowance_amount",
   "total_canteen_amount",
+  "total_gross",
   "column_break_wwr2",
   "taxable_amount",
   "cgst_amount",
@@ -42,7 +47,10 @@
   "invoice_amount",
   "total_amount_in_words",
   "amended_from",
-  "total_attendance_bonus_amount"
+  "total_attendance_bonus_count",
+  "total_attendance_bonus_amount",
+  "total_ot_hours",
+  "total_ot_amount"
  ],
  "fields": [
   {
@@ -80,6 +88,8 @@
    "fieldname": "agency_name",
    "fieldtype": "Link",
    "in_list_view": 1,
+   "in_preview": 1,
+   "in_standard_filter": 1,
    "label": "Agency ",
    "options": "Agency"
   },
@@ -264,12 +274,55 @@
    "fieldname": "total_attendance_bonus_amount",
    "fieldtype": "Currency",
    "label": "Total Attendance Bonus Amount"
+  },
+  {
+   "fieldname": "total_lop_days",
+   "fieldtype": "Float",
+   "label": "Total Lop Days"
+  },
+  {
+   "fieldname": "total_gross",
+   "fieldtype": "Currency",
+   "label": "Total Gross"
+  },
+  {
+   "fieldname": "total_ot_hours",
+   "fieldtype": "Float",
+   "label": "Total OT Hours"
+  },
+  {
+   "fieldname": "total_ot_amount",
+   "fieldtype": "Currency",
+   "label": "Total OT Amount"
+  },
+  {
+   "fetch_from": "agency_name.sac_code",
+   "fetch_if_empty": 1,
+   "fieldname": "sac_code",
+   "fieldtype": "Data",
+   "label": "SAC Code",
+   "read_only": 1
+  },
+  {
+   "fieldname": "invoice_date",
+   "fieldtype": "Date",
+   "label": "Invoice Date"
+  },
+  {
+   "fieldname": "total_attendance_bonus_count",
+   "fieldtype": "Int",
+   "label": "Total Attendance Bonus Count"
+  },
+  {
+   "fieldname": "invoice_number",
+   "fieldtype": "Data",
+   "label": "Invoice Number"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-03-07 18:19:31.120794",
+ "modified": "2025-07-07 13:49:58.788895",
  "modified_by": "Administrator",
  "module": "IR",
  "name": "Agency Invoice",

@@ -64,6 +64,7 @@ def get_employees(filters):
     employees = frappe.db.sql("""select name, employee_name, department,designation,payroll_cost_center,custom_agency_name from `tabEmployee` where employment_type ='Agency' AND  status = 'Active' %s """ % (conditions), as_dict=True)
     left_employees = frappe.db.sql("""select name, employee_name, department,designation,payroll_cost_center,custom_agency_name from `tabEmployee` where employment_type ='Agency' AND status = 'Left' and relieving_date >= '%s' %s """ %(filters.from_date,conditions),as_dict=True)
     employees.extend(left_employees)
+
     return employees
 
 @frappe.whitelist()

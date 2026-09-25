@@ -64,7 +64,7 @@ class CustomSalarySlip(SalarySlip):
         """, (self.start_date, self.end_date, self.employee), as_dict=True)
         
         canteens = frappe.db.sql("""
-            SELECT status , working_hours,custom_od_time
+            SELECT status , working_hours,custom_od_time,attendance_date
             FROM `tabAttendance`
             WHERE attendance_date BETWEEN %s AND %s
             AND docstatus !=2  AND employee = %s
@@ -81,13 +81,32 @@ class CustomSalarySlip(SalarySlip):
 
         holiday_list = frappe.db.get_value('Company', {'name': self.company}, 'default_holiday_list')
 
+
+        # Convert input dates to date objects
+        start_date = getdate(self.start_date)
+        end_date = getdate(self.end_date)
+
+        # Fetch employee DOJ and relieving date
+        emp = frappe.db.get_value("Employee", self.employee, ["date_of_joining", "relieving_date"], as_dict=True)
+
+
+        doj = getdate(emp.date_of_joining)
+        relieving_date = getdate(emp.relieving_date) if emp.relieving_date else None
+
+        # Calculate effective date range for holiday check
+        effective_start = max(doj, start_date)
+        effective_end = min(relieving_date, end_date) if relieving_date else end_date
+
+        # Fetch holidays within effective range
         holiday = frappe.db.sql("""
-        SELECT `tabHoliday`.holiday_date, `tabHoliday`.weekly_off
-        FROM `tabHoliday List`
-        LEFT JOIN `tabHoliday` ON `tabHoliday`.parent = `tabHoliday List`.name
-        WHERE `tabHoliday List`.name = %s
-        AND holiday_date BETWEEN %s AND %s
-        """, (holiday_list, self.start_date, self.end_date), as_dict=True)
+            SELECT `tabHoliday`.holiday_date, `tabHoliday`.weekly_off
+            FROM `tabHoliday List`
+            LEFT JOIN `tabHoliday` ON `tabHoliday`.parent = `tabHoliday List`.name
+            WHERE `tabHoliday List`.name = %s
+            AND holiday_date BETWEEN %s AND %s
+        """, (holiday_list, effective_start, effective_end), as_dict=True)
+
+
 
         agency_holiday = frappe.db.sql("""
         SELECT `tabHoliday`.holiday_date, `tabHoliday`.weekly_off
@@ -95,8 +114,8 @@ class CustomSalarySlip(SalarySlip):
         LEFT JOIN `tabHoliday` ON `tabHoliday`.parent = `tabHoliday List`.name
         WHERE `tabHoliday List`.name = %s
         AND holiday_date BETWEEN %s AND %s AND `tabHoliday`.weekly_off = 1
-        """, (holiday_list, self.start_date, self.end_date), as_dict=True)
-
+        """, (holiday_list, effective_start, effective_end), as_dict=True)
+        holiday_dates = [holiday["holiday_date"] for holiday in agency_holiday]
         if not self.custom_agency:
             holiday_count = len(holiday)
         else:
@@ -104,8 +123,23 @@ class CustomSalarySlip(SalarySlip):
         if not self.custom_agency:
             self.custom_holidays = holiday_count
         else:
-            self.custom_holidays = holiday_count
-
+            lop =0
+            for holiday_date in holiday_dates:
+                full_day_leaves=frappe.db.get_all("Leave Application",{'employee':self.employee,'from_date':['<=',holiday_date],'to_date':['>=',holiday_date],'workflow_state':'Approved','docstatus':1},['leave_type'])
+                half_day_leaves=frappe.db.get_all("Leave Application",{'employee':self.employee,'half_day':1,'half_day_date':holiday_date,'workflow_state':'Approved','docstatus':1},['leave_type'])
+                for lt in half_day_leaves:
+                    is_lop=frappe.db.get_value("Leave Type",{'name':lt.leave_type},['is_lwp'])
+                    if is_lop:
+                        lop +=0.5
+                for lt in full_day_leaves:
+                    is_lop=frappe.db.get_value("Leave Type",{'name':lt.leave_type},['is_lwp'])
+                    if is_lop:
+                        lop +=1
+            if lop <=holiday_count:
+                self.custom_holidays = holiday_count -lop
+            else:
+                self.custom_holidays = holiday_count
+            # self.leave_without_pay =0
         agency_holiday_date = frappe.db.sql("""
             SELECT COUNT(status) AS present_days
             FROM `tabAttendance`
@@ -115,8 +149,7 @@ class CustomSalarySlip(SalarySlip):
         
         """, (self.start_date, self.end_date, self.employee), as_dict=True)
         
-        if agency_holiday_date[0]['present_days']:
-            self.custom_agency_paid_holiday = agency_holiday_date[0]['present_days']
+        
         compoffdays = 0
         count = 0
 
@@ -130,11 +163,20 @@ class CustomSalarySlip(SalarySlip):
                         count += 0.5
                         compoffdays += 0.5
             
-                            
+        if agency_holiday_date[0]['present_days']:
+            self.custom_agency_paid_holiday = agency_holiday_date[0]['present_days']                
         count_pre = 0
-        for present in canteens:
+        for present in canteens:         
             if present.status == "Present":
-                count_pre  += 1
+                if self.custom_agency:
+                    include=frappe.db.get_value("Agency",{'name':self.custom_agency},['including_holiday'])
+                    if include==1:
+                        if present.attendance_date not in holiday_dates:
+                            count_pre  += 1
+                    else:
+                        count_pre  += 1              
+                else:
+                    count_pre  += 1
                 
             elif present.status == "Half Day":
                 if not self.custom_agency:
@@ -156,12 +198,13 @@ class CustomSalarySlip(SalarySlip):
             
         custom_present_days=canteen[0]['present_days']+holiday_count-compoffdays+(canteen_half[0]['present_days']/2)
         if custom_present_days>0:
-                
             self.custom_present_days=canteen[0]['present_days']+holiday_count-compoffdays +(canteen_half[0]['present_days']/2)
         else:
             self.custom_present_days=0
         if self.custom_present_days ==0:
             self.leave_without_pay = self.custom_holidays
+            
+
 
 class CustomAttendanceRegularize(AttendanceRegularize): 
     def on_submit(self):

@@ -6,7 +6,7 @@ from frappe.model.document import Document
 from datetime import datetime,timedelta,date,time
 from frappe.utils import get_first_day, get_last_day, format_datetime,get_url_to_form
 from frappe.utils import cstr, cint, getdate,get_first_day, get_last_day, today, time_diff_in_hours
-from ir.mark_attendance import update_att_with_employee
+from ir.mark_attendance import update_att_with_employee ,update_on_duty
 from frappe.utils.data import date_diff, now_datetime, nowdate, today, add_days
 
 class PermissionRequest(Document):
@@ -19,7 +19,7 @@ class PermissionRequest(Document):
             att = frappe.db.get_value("Attendance",{"attendance_date":self.attendance_date,"employee":self.employee},["name"])
             if att:
                 att_doc = frappe.get_doc("Attendance",att)
-                if self.employee_category == "Blue Collar":
+                if (self.employee_category == "Blue Collar" or self.employee_category == "Grey Collar"):
                     frappe.db.set_value("Attendance",att,"custom_permission_hour",1)
                 else:
                     frappe.db.set_value("Attendance",att,"custom_permission_hour",self.permission_request_hours)
@@ -39,7 +39,7 @@ class PermissionRequest(Document):
                 if att_doc.in_time and att_doc.out_time:
                     diff=0
                     wh = att_doc.working_hours
-                    if self.employee_category == "Blue Collar":
+                    if (self.employee_category == "Blue Collar" or self.employee_category == "Grey Collar"):
                         diff=1
                     else:
                         diff=self.permission_request_hours
@@ -79,9 +79,10 @@ class PermissionRequest(Document):
             if attendance_obj.docstatus ==1:
                 attendance_obj.cancel()
             if attendance_obj.docstatus ==0:
-                frappe.db.sql(""" Update  `tabAttendance` Set custom_attendance_permission = " " , custom_permission_hour = 0 WHERE name = %s""", (attendance_obj.name,), as_dict=True)
+                frappe.db.sql(""" Update  `tabAttendance` Set custom_attendance_permission = "" WHERE name = %s""", (attendance_obj.name,), as_dict=True)
+                frappe.db.sql("""DELETE FROM `tabAttendance` WHERE custom_attendance_permission = %s""", (self.name))
                 to_date = add_days(self.attendance_date,1)
-                update_att_with_employee(self.attendance_date, to_date, self.employee)
+                update_on_duty(self.attendance_date, to_date, self.employee)
             
     @frappe.whitelist()
     def get_endtime1(Self,start_time):
@@ -106,8 +107,8 @@ class PermissionRequest(Document):
             month_end = get_last_day(self.attendance_date)
             today = frappe.db.sql("select count(*) as count from `tabPermission Request` where employee = '%s' and attendance_date between '%s' and '%s' AND workflow_state NOT IN ('Rejected', 'Cancelled') "%(self.employee,month_start,month_end),as_dict=True)
             if today[0].count > 0:
-                if self.employee_category=="Blue Collar":
-                    frappe.throw("Only 1 permission are allowed for a day")
+                if (self.employee_category=="Blue Collar" or self.employee_category == "Grey Collar"):
+                    frappe.throw("Only 1 permission are allowed for a month")
     # 	self.permission_request_hours=frappe.db.exists("Permission Request",{"employee",doc.employee})
     # 	if not self.permission_request_hours:
     # 		count = frappe.db.sql("select count(permission_request_hours) as count from `tabPermission Request` where employee = '%s' and attendance_date between '%s' and '%s' and name != '%s' and workflow_state != 'Rejected' "%(self.employee,month_start,month_end,self.name),as_dict=True)
