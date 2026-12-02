@@ -31,7 +31,9 @@ app_license = "mit"
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
-# doctype_js = {"doctype" : "public/js/doctype.js"}
+doctype_js = {
+	"Payroll Entry": "public/js/payroll_entry.js"
+}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -136,7 +138,7 @@ doc_events = {
 # 	}
 	"Employee":{
 		"after_rename":"ir.employee_custom.update_employee_number",
-		"validate":["ir.employee_custom.validate_bank_ac_no","ir.employee_custom.validate_bio_number","ir.employee_custom.add_salary_history","ir.employee_custom.emp_details_history","ir.employee_custom.education_experience_update"],
+		"validate":["ir.employee_custom.validate_bank_ac_no","ir.employee_custom.validate_bio_number","ir.employee_custom.calculate_salary_details","ir.employee_custom.add_salary_history","ir.employee_custom.emp_details_history","ir.employee_custom.education_experience_update"],
 		"onload":["ir.employee_custom.add_default_document_rows"],
 		"before_save":["ir.employee_custom.add_default_document_rows","ir.employee_custom.update_emp_document_history"],
 		"on_update":["ir.employee_custom.disable_user_employee_status_change"]

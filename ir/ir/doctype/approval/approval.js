@@ -2,8 +2,24 @@
 // For license information, please see license.txt
 
 
+function ir_manager_filter(frm, level) {
+	if (frappe.user.has_role('HR User')) return [];
+	let ids = (frm.__managed_employees || {})[level] || [];
+	return [['employee', 'in', ids.length ? ids : ['']]];
+}
+
+
 frappe.ui.form.on('Approval', {
 	refresh: function (frm) {
+		if (!frappe.user.has_role('HR User') && !frm.__managed_employees) {
+			Promise.all(['custom_first_manager', 'custom_second_manager'].map(field =>
+				frappe.db.get_list('Employee', { filters: { [field]: frappe.session.user }, fields: ['name'], limit: 5000 })
+			)).then(([fm, sm]) => {
+				frm.__managed_employees = { fm: fm.map(e => e.name), sm: sm.map(e => e.name) };
+				frm.events.refresh(frm);
+			});
+			return;
+		}
 		if(frappe.user.has_role(['System Manager'])){
 			frm.disable_save()
 			frm.clear_table("la_approval")
@@ -48,6 +64,7 @@ frappe.ui.form.on('Approval', {
 						"doctype": "Compensatory Off Request",
 						"filters": [
 							['workflow_state', '=', 'FM Pending'],
+							...ir_manager_filter(frm, 'fm'),
 						],
 						'field':['*'],
 						limit_page_length: 500
@@ -95,6 +112,7 @@ frappe.ui.form.on('Approval', {
 						"doctype": "Compensatory Off Request",
 						"filters": [
 							['workflow_state', '=', 'SM Pending'],
+							...ir_manager_filter(frm, 'sm'),
 						],
 						'field':['*'],
 						limit_page_length: 500
@@ -249,6 +267,7 @@ frappe.ui.form.on('Approval', {
 						"doctype": "Leave Application",
 						"filters": [
 							['workflow_state', '=', 'FM Pending'],
+							...ir_manager_filter(frm, 'fm'),
 						],
 						'field':['*'],
 						limit_page_length: 500
@@ -281,7 +300,7 @@ frappe.ui.form.on('Approval', {
 										'description': r.message.to_time,
 										'leave_approver': r.message.leave_approver,
 										'leave_approver_name': r.message.leave_approver_name,
-										'posting_date': r.message.posting_date,
+										'posting_date': frappe.datetime.str_to_user(r.message.posting_date),
 										'approver_name':r.message.custom_first_manager_name,
 										'first_manager':r.message.custom_first_manager_name,
 										'second_manager':r.message.custom_second_manager_name,
@@ -302,6 +321,7 @@ frappe.ui.form.on('Approval', {
 						"doctype": "Leave Application",
 						"filters": [
 							['workflow_state', '=', 'SM Pending'],
+							...ir_manager_filter(frm, 'sm'),
 						],
 						'field':['*'],
 						limit_page_length: 500
@@ -334,7 +354,7 @@ frappe.ui.form.on('Approval', {
 										'description': r.message.to_time,
 										'leave_approver': r.message.leave_approver,
 										'leave_approver_name': r.message.leave_approver_name,
-										'posting_date': r.message.posting_date,
+										'posting_date': frappe.datetime.str_to_user(r.message.posting_date),
 										'approver_name':r.message.custom_second_manager_name
 									})
 									frm.refresh_field('la_approval')
@@ -385,7 +405,7 @@ frappe.ui.form.on('Approval', {
 										'description': r.message.to_time,
 										'leave_approver': r.message.leave_approver,
 										'leave_approver_name': r.message.leave_approver_name,
-										'posting_date': r.message.posting_date
+										'posting_date': frappe.datetime.str_to_user(r.message.posting_date)
 									})
 									frm.refresh_field('la_approval')
 								}
@@ -466,6 +486,7 @@ frappe.ui.form.on('Approval', {
 						"doctype": "Permission Request",
 						"filters": [
 							['workflow_state', '=', 'FM Pending'],
+							...ir_manager_filter(frm, 'fm'),
 						],
 						'field':['*'],
 						
@@ -519,6 +540,7 @@ frappe.ui.form.on('Approval', {
 						"doctype": "Permission Request",
 						"filters": [
 							['workflow_state', '=', 'SM Pending'],
+							...ir_manager_filter(frm, 'sm'),
 						],
 						'field':['*'],
 						
@@ -751,6 +773,7 @@ frappe.ui.form.on('Approval', {
 						"doctype": "On Duty Application",
 						"filters": [
 							['workflow_state', '=', 'FM Pending'],
+							...ir_manager_filter(frm, 'fm'),
 						],
 						'field':['*'],
 						limit_page_length: 500
@@ -801,6 +824,7 @@ frappe.ui.form.on('Approval', {
 						"doctype": "On Duty Application",
 						"filters": [
 							['workflow_state', '=', 'SM Pending'],
+							...ir_manager_filter(frm, 'sm'),
 						],
 						'field':['*'],
 						limit_page_length: 500
@@ -952,6 +976,7 @@ frappe.ui.form.on('Approval', {
 						"doctype": "Over Time Request",
 						"filters": [
 							['workflow_state', '=', 'FM Pending'],
+							...ir_manager_filter(frm, 'fm'),
 							['agency_employee','=',0]
 							// ['first_manager', '=', frappe.session.user]
 						],
@@ -1008,6 +1033,7 @@ frappe.ui.form.on('Approval', {
 						"doctype": "Over Time Request",
 						"filters": [
 							['workflow_state', '=', 'SM Pending'],
+							...ir_manager_filter(frm, 'sm'),
 							['agency_employee','=',0]
 							
 						],
@@ -1211,6 +1237,7 @@ frappe.ui.form.on('Approval', {
 						"doctype": "Shift Request",
 						"filters": [
 							['workflow_state', '=', 'FM Pending'],
+							...ir_manager_filter(frm, 'fm'),
 						],
 						'field':['*'],
 						limit_page_length: 500
@@ -1226,17 +1253,20 @@ frappe.ui.form.on('Approval', {
 								freeze: true,
 								freeze_message: "Loading...",
 								callback(r) {
-									frm.add_child('sr_approval', {
-										'shift_request': r.message.name,
-										'employee': r.message.employee,
-										'employee_name': r.message.employee_name,
-										'workflow_state': r.message.workflow_state,
-										'requested_date': r.message.from_date,
-										'department': r.message.department,
-										'requested_shift': r.message.shift_type,
-										'approver_name':r.message.custom_first_manager,
+									let sr = r.message;
+									frappe.db.get_value('Employee', sr.employee, 'custom_first_manager_name_').then(emp => {
+										frm.add_child('sr_approval', {
+											'shift_request': r.message.name,
+											'employee': r.message.employee,
+											'employee_name': r.message.employee_name,
+											'workflow_state': r.message.workflow_state,
+											'requested_date': frappe.datetime.str_to_user(r.message.from_date),
+											'department': r.message.department,
+											'requested_shift': r.message.shift_type,
+											'approver_name': (emp.message && emp.message.custom_first_manager_name_) || sr.custom_first_manager,
+										})
+										frm.refresh_field('sr_approval')
 									})
-									frm.refresh_field('sr_approval')
 								}
 							})
 
@@ -1268,16 +1298,21 @@ frappe.ui.form.on('Approval', {
 								freeze: true,
 								freeze_message: "Loading...",
 								callback(r) {
-									frm.add_child('sr_approval', {
-										'shift_request': r.message.name,
-										'employee': r.message.employee,
-										'employee_name': r.message.employee_name,
-										'workflow_state': r.message.workflow_state,
-										'requested_date': r.message.from_date,
-										'department': r.message.department,
-										'requested_shift': r.message.shift_type
+									let sr = r.message;
+									frappe.db.get_value('Employee', sr.employee, ['custom_first_manager_name_', 'custom_hr_manager_name']).then(emp => {
+										let e = emp.message || {};
+										frm.add_child('sr_approval', {
+											'shift_request': r.message.name,
+											'employee': r.message.employee,
+											'employee_name': r.message.employee_name,
+											'workflow_state': r.message.workflow_state,
+											'requested_date': frappe.datetime.str_to_user(r.message.from_date),
+											'department': r.message.department,
+											'requested_shift': r.message.shift_type,
+											'approver_name': sr.workflow_state == 'HR Pending' ? (e.custom_hr_manager_name || '') : (e.custom_first_manager_name_ || sr.custom_first_manager),
+										})
+										frm.refresh_field('sr_approval')
 									})
-									frm.refresh_field('sr_approval')
 								}
 							})
 
@@ -1378,6 +1413,7 @@ frappe.ui.form.on('Approval', {
 					"doctype": "Leave Application",
 					"filters": [
 						['workflow_state', '=', 'FM Pending'],
+						...ir_manager_filter(frm, 'fm'),
 						['employee','!=',r.message.name],
 						['custom_first_manager', '=', frappe.session.user]
 					],
@@ -1412,7 +1448,7 @@ frappe.ui.form.on('Approval', {
 									'description': r.message.to_time,
 									'leave_approver': r.message.leave_approver,
 									'leave_approver_name': r.message.leave_approver_name,
-									'posting_date': r.message.posting_date,
+									'posting_date': frappe.datetime.str_to_user(r.message.posting_date),
 									'approver_name':r.message.custom_first_manager_name,
 									'first_manager':r.message.custom_first_manager_name,
 									'second_manager':r.message.custom_second_manager_name,
@@ -1436,6 +1472,7 @@ frappe.ui.form.on('Approval', {
 					"doctype": "Leave Application",
 					"filters": [
 						['workflow_state', '=', 'SM Pending'],
+						...ir_manager_filter(frm, 'sm'),
 						['employee','!=',r.message.name],
 						['custom_second_manager', '=', frappe.session.user]
 					],
@@ -1470,7 +1507,7 @@ frappe.ui.form.on('Approval', {
 									'description': r.message.to_time,
 									'leave_approver': r.message.leave_approver,
 									'leave_approver_name': r.message.leave_approver_name,
-									'posting_date': r.message.posting_date,
+									'posting_date': frappe.datetime.str_to_user(r.message.posting_date),
 									'approver_name':r.message.custom_second_manager_name
 								})
 								frm.refresh_field('la_approval')
@@ -1525,7 +1562,7 @@ frappe.ui.form.on('Approval', {
 									'description': r.message.to_time,
 									'leave_approver': r.message.leave_approver,
 									'leave_approver_name': r.message.leave_approver_name,
-									'posting_date': r.message.posting_date
+									'posting_date': frappe.datetime.str_to_user(r.message.posting_date)
 								})
 								frm.refresh_field('la_approval')
 							}
@@ -1609,6 +1646,7 @@ frappe.ui.form.on('Approval', {
 					"doctype": "Permission Request",
 					"filters": [
 						['workflow_state', '=', 'FM Pending'],
+						...ir_manager_filter(frm, 'fm'),
 						['employee','!=',r.message.name],
 						['custom_first_manager', '=', frappe.session.user]
 					],
@@ -1667,6 +1705,7 @@ frappe.ui.form.on('Approval', {
 					"doctype": "Permission Request",
 					"filters": [
 						['workflow_state', '=', 'SM Pending'],
+						...ir_manager_filter(frm, 'sm'),
 						['employee','!=',r.message.name],
 						['custom_second_manager', '=', frappe.session.user]
 					],
@@ -1910,6 +1949,7 @@ frappe.ui.form.on('Approval', {
 					"doctype": "On Duty Application",
 					"filters": [
 						['workflow_state', '=', 'FM Pending'],
+						...ir_manager_filter(frm, 'fm'),
 						['employee','!=',r.message.name],
 						['custom_first_manager', '=', frappe.session.user]
 					],
@@ -1965,6 +2005,7 @@ frappe.ui.form.on('Approval', {
 					"doctype": "On Duty Application",
 					"filters": [
 						['workflow_state', '=', 'SM Pending'],
+						...ir_manager_filter(frm, 'sm'),
 						['employee','!=',r.message.name],
 						['custom_second_manager', '=', frappe.session.user]
 					],
@@ -2125,6 +2166,7 @@ frappe.ui.form.on('Approval', {
 					"doctype": "Over Time Request",
 					"filters": [
 						['workflow_state', '=', 'FM Pending'],
+						...ir_manager_filter(frm, 'fm'),
 						['employee','!=',r.message.name],
 						['agency_employee','=',0],
 						['custom_first_manager', '=', frappe.session.user]
@@ -2185,6 +2227,7 @@ frappe.ui.form.on('Approval', {
 					"doctype": "Over Time Request",
 					"filters": [
 						['workflow_state', '=', 'SM Pending'],
+						...ir_manager_filter(frm, 'sm'),
 						['employee','!=',r.message.name],
 						['agency_employee','=',0],
 						['custom_second_manager', '=', frappe.session.user]
@@ -2420,6 +2463,7 @@ frappe.ui.form.on('Approval', {
 					"doctype": "Shift Request",
 					"filters": [
 						['workflow_state', '=', 'FM Pending'],
+						...ir_manager_filter(frm, 'fm'),
 						['employee','!=',r.message.name],
 						['custom_first_manager', '=', frappe.session.user]
 					],
@@ -2437,17 +2481,20 @@ frappe.ui.form.on('Approval', {
 							freeze: true,
 							freeze_message: "Loading...",
 							callback(r) {
-								frm.add_child('sr_approval', {
-									'shift_request': r.message.name,
-									'employee': r.message.employee,
-									'employee_name': r.message.employee_name,
-									'workflow_state': r.message.workflow_state,
-									'requested_date': r.message.from_date,
-									'department': r.message.department,
-									'requested_shift': r.message.shift_type,
-									'approver_name':r.message.custom_first_manager,
+								let sr = r.message;
+								frappe.db.get_value('Employee', sr.employee, 'custom_first_manager_name_').then(emp => {
+									frm.add_child('sr_approval', {
+										'shift_request': r.message.name,
+										'employee': r.message.employee,
+										'employee_name': r.message.employee_name,
+										'workflow_state': r.message.workflow_state,
+										'requested_date': frappe.datetime.str_to_user(r.message.from_date),
+										'department': r.message.department,
+										'requested_shift': r.message.shift_type,
+										'approver_name': (emp.message && emp.message.custom_first_manager_name_) || sr.custom_first_manager,
+									})
+									frm.refresh_field('sr_approval')
 								})
-								frm.refresh_field('sr_approval')
 							}
 						})
 
@@ -2483,16 +2530,21 @@ frappe.ui.form.on('Approval', {
 							freeze: true,
 							freeze_message: "Loading...",
 							callback(r) {
-								frm.add_child('sr_approval', {
-									'shift_request': r.message.name,
-									'employee': r.message.employee,
-									'employee_name': r.message.employee_name,
-									'workflow_state': r.message.workflow_state,
-									'requested_date': r.message.from_date,
-									'department': r.message.department,
-									'requested_shift': r.message.shift_type
+								let sr = r.message;
+								frappe.db.get_value('Employee', sr.employee, ['custom_first_manager_name_', 'custom_hr_manager_name']).then(emp => {
+									let e = emp.message || {};
+									frm.add_child('sr_approval', {
+										'shift_request': r.message.name,
+										'employee': r.message.employee,
+										'employee_name': r.message.employee_name,
+										'workflow_state': r.message.workflow_state,
+										'requested_date': frappe.datetime.str_to_user(r.message.from_date),
+										'department': r.message.department,
+										'requested_shift': r.message.shift_type,
+										'approver_name': sr.workflow_state == 'HR Pending' ? (e.custom_hr_manager_name || '') : (e.custom_first_manager_name_ || sr.custom_first_manager),
+									})
+									frm.refresh_field('sr_approval')
 								})
-								frm.refresh_field('sr_approval')
 							}
 						})
 

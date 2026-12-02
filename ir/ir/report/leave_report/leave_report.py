@@ -36,11 +36,17 @@ def get_data(filters):
 
     leave_types = frappe.db.get_all("Leave Type", fields=["name"])
 
-    employee_filter = {"status": "Active","employment_type":["not in","Agency"]}
+    employee_filter = {"employment_type":["not in","Agency"]}
+    or_filters = [{"status": "Active"}, {"relieving_date": (">=", month_start)}]
     if filters.get("employee"):
         employee_filter["employee"] = filters.get("employee")
 
-    employees = frappe.db.get_all("Employee", filters=employee_filter, fields=["employee", "employee_name", "department"])
+    employees = frappe.db.get_all(
+        "Employee",
+        filters=employee_filter,
+        or_filters=or_filters,
+        fields=["employee", "employee_name", "department"],
+    )
     data = []
 
     for emp in employees:

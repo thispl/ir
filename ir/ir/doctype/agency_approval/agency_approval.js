@@ -76,7 +76,7 @@ frappe.ui.form.on('Agency Approval', {
 									'description': r.message.to_time,
 									'leave_approver': r.message.leave_approver,
 									'leave_approver_name': r.message.leave_approver_name,
-									'posting_date': r.message.posting_date
+									'posting_date': frappe.datetime.str_to_user(r.message.posting_date)
 								})
 								frm.refresh_field('la_approval')
 							}
@@ -530,16 +530,21 @@ frappe.ui.form.on('Agency Approval', {
 									"name": d.name
 								},
 								callback(r) {
-									frm.add_child('sr_approval', {
-										'shift_request': r.message.name,
-										'employee': r.message.employee,
-										'employee_name': r.message.employee_name,
-										'workflow_state': r.message.workflow_state,
-										'requested_date': r.message.from_date,
-										'department': r.message.department,
-										'requested_shift': r.message.shift_type
+									let sr = r.message;
+									frappe.db.get_value('Employee', sr.employee, ['custom_first_manager_name_', 'custom_hr_manager_name']).then(emp => {
+										let e = emp.message || {};
+										frm.add_child('sr_approval', {
+											'shift_request': r.message.name,
+											'employee': r.message.employee,
+											'employee_name': r.message.employee_name,
+											'workflow_state': r.message.workflow_state,
+											'requested_date': frappe.datetime.str_to_user(r.message.from_date),
+											'department': r.message.department,
+											'requested_shift': r.message.shift_type,
+											'approver_name': sr.workflow_state == 'HR Pending' ? (e.custom_hr_manager_name || '') : (e.custom_first_manager_name_ || sr.custom_first_manager),
+										})
+										frm.refresh_field('sr_approval')
 									})
-									frm.refresh_field('sr_approval')
 								}
 							})
 	
@@ -662,7 +667,7 @@ frappe.ui.form.on('Agency Approval', {
 									'description': r.message.to_time,
 									'leave_approver': r.message.leave_approver,
 									'leave_approver_name': r.message.leave_approver_name,
-									'posting_date': r.message.posting_date
+									'posting_date': frappe.datetime.str_to_user(r.message.posting_date)
 								})
 								frm.refresh_field('la_approval')
 							}
@@ -1113,16 +1118,21 @@ frappe.ui.form.on('Agency Approval', {
 									"name": d.name
 								},
 								callback(r) {
-									frm.add_child('sr_approval', {
-										'shift_request': r.message.name,
-										'employee': r.message.employee,
-										'employee_name': r.message.employee_name,
-										'workflow_state': r.message.workflow_state,
-										'requested_date': r.message.from_date,
-										'department': r.message.department,
-										'requested_shift': r.message.shift_type
+									let sr = r.message;
+									frappe.db.get_value('Employee', sr.employee, ['custom_first_manager_name_', 'custom_hr_manager_name']).then(emp => {
+										let e = emp.message || {};
+										frm.add_child('sr_approval', {
+											'shift_request': r.message.name,
+											'employee': r.message.employee,
+											'employee_name': r.message.employee_name,
+											'workflow_state': r.message.workflow_state,
+											'requested_date': frappe.datetime.str_to_user(r.message.from_date),
+											'department': r.message.department,
+											'requested_shift': r.message.shift_type,
+											'approver_name': sr.workflow_state == 'HR Pending' ? (e.custom_hr_manager_name || '') : (e.custom_first_manager_name_ || sr.custom_first_manager),
+										})
+										frm.refresh_field('sr_approval')
 									})
-									frm.refresh_field('sr_approval')
 								}
 							})
 	

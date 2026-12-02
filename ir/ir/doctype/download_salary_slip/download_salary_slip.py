@@ -10,11 +10,16 @@ from frappe.monitor import start
 class DownloadSalarySlip(Document):
 	@frappe.whitelist()
 	def get_salary_slip(self):
-		if self.month:
-			start_date = str(self.year) + '-' + str(month.get(self.month)) + '-01'
+		if self.month and self.month in month:
+			start_date = f"{self.year}-{month[self.month]:02d}-01"
 
-		slips = frappe.db.sql("""select name from `tabSalary Slip` where start_date = '%s' and employee = '%s' and docstatus != 2 """%(start_date,self.employee_id),as_dict=True)
-		return slips
+			slips = frappe.db.sql(
+				"""select name from `tabSalary Slip` where start_date = %s and employee = %s and docstatus != 2""",
+				(start_date, self.employee_id),
+				as_dict=True
+			)
+			return slips
+		return []
 
 month = {
 	'Jan':1,

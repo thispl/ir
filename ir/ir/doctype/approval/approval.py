@@ -80,7 +80,7 @@ class Approval(Document):
         else:
             if workflow_state == 'FM Pending':
                 doc.workflow_state = 'HR Pending'
-                
+
                 doc.save(ignore_permissions=True)
                 # if not doc.custom_second_manager and doctype == "Over Time Request":
                 #     doc.workflow_state = 'Pending for Plant Manager'
@@ -89,8 +89,16 @@ class Approval(Document):
                 #     doc.workflow_state = workflow_state
                 #     doc.save(ignore_permissions=True)
             else:
-                doc.workflow_state = workflow_state
-                doc.save(ignore_permissions=True)
+                if workflow_state == 'SM Pending':
+                    if not doc.get("custom_second_manager"):
+                        doc.workflow_state = 'HR Pending'
+                        doc.save(ignore_permissions=True)
+                    else:
+                        doc.workflow_state = workflow_state
+                        doc.save(ignore_permissions=True)
+                else:
+                    doc.workflow_state = workflow_state
+                    doc.save(ignore_permissions=True)
         return "ok"
 
     @frappe.whitelist(allow_guest=True)

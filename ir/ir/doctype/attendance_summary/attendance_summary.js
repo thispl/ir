@@ -18,7 +18,7 @@ frappe.ui.form.on("Attendance Summary", {
 		frm.set_value('month', monthName);
 		frm.set_value('year', currentYear);
 		frm.disable_save();
-		if (!frappe.user.has_role('System Manager') && !frappe.user.has_role('HOD') && !frappe.user.has_role('HR Manager') && !frappe.user.has_role('HR User')) {
+		if (!frappe.user.has_role('System Manager') && !frappe.user.has_role('Agency User') && !frappe.user.has_role('HOD') && !frappe.user.has_role('HR Manager') && !frappe.user.has_role('HR User')) {
 			frappe.db.get_value("Employee", {'user_id': frappe.session.user}, ['employee', 'employee_name'], (r) => {
 				if (r){
 					frm.set_value('employee_id', r.employee);
@@ -27,6 +27,7 @@ frappe.ui.form.on("Attendance Summary", {
 			});
 			frm.set_df_property('employee_id','read_only',1)
 		}
+		frm.trigger('set_agency_employee_query')
 		frm.trigger('get_from_to_dates')
     },
     onload(frm){
@@ -45,7 +46,7 @@ frappe.ui.form.on("Attendance Summary", {
 		frm.set_value('month', monthName);
 		frm.set_value('year', currentYear);
 		frm.disable_save();
-		if (!frappe.user.has_role('System Manager') && !frappe.user.has_role('HOD') && !frappe.user.has_role('HR Manager') && !frappe.user.has_role('HR User')) {
+		if (!frappe.user.has_role('System Manager') && !frappe.user.has_role('Agency User') && !frappe.user.has_role('HOD') && !frappe.user.has_role('HR Manager') && !frappe.user.has_role('HR User')) {
 			frappe.db.get_value("Employee", {'user_id': frappe.session.user}, ['employee', 'employee_name'], (r) => {
 				if (r){
 					frm.set_value('employee_id', r.employee);
@@ -54,7 +55,27 @@ frappe.ui.form.on("Attendance Summary", {
 			});
 			frm.set_df_property('employee_id','read_only',1)
 		}
+		frm.trigger('set_agency_employee_query')
 		frm.trigger('get_from_to_dates')
+	},
+	set_agency_employee_query(frm){
+		// If the user has the Agency User role and Agency user permission,
+		// list only the employees of their permitted agencies
+		if (frappe.user.has_role('Agency User') && !frappe.user.has_role('System Manager')) {
+			let user_permissions = frappe.defaults.get_user_permissions();
+			let agencies = (user_permissions['Agency'] || [])
+				.filter((perm) => !perm.applicable_for || perm.applicable_for == 'Employee')
+				.map((perm) => perm.doc);
+			if (agencies.length) {
+				frm.set_query('employee_id', () => {
+					return {
+						filters: {
+							'custom_agency_name': ['in', agencies]
+						}
+					};
+				});
+			}
+		}
 	},
     employee_id(frm){
 		frm.trigger('get_from_to_dates')

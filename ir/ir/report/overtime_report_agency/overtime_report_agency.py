@@ -17,7 +17,7 @@ def execute(filters=None):
 def get_columns(filters):
     columns = []
     columns += [
-        _("Employee ID") + ":Data/:100",_("Employee Name") +':Data:150',_("Designation")+':Data:170',_("Department") + ":Data/:150",_("Cost Center") + ":Data/:100",_("Agency") + ":Data/:150",
+        _("Employee ID") + ":Data/:100",_("Employee Name") +':Data:150',_("Designation")+':Data:170',_("Department") + ":Data/:150",_("Cost Center") + ":Data/:100",_("Agency") + ":Link/Agency:150",
     ]
     dates = get_dates(filters.from_date,filters.to_date)
     for date in dates:

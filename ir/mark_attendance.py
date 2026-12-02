@@ -44,8 +44,8 @@ status_map = {
 def mark_att_process_manual():
     # from_date = add_days(today(),-2)  
     # to_date = today()
-    from_date = "2026-07-04"  
-    to_date = "2026-07-05"
+    from_date = "2026-09-02"  
+    to_date = "2026-09-03"
     dates = get_dates(from_date,to_date)
     for date in dates:
         from_date = add_days(date,0)
@@ -1514,7 +1514,7 @@ def mark_wh(from_date,to_date):
                                 else:
                                     frappe.db.set_value('Attendance', att.name, 'early_exit', 0)
                                     frappe.db.set_value('Attendance', att.name, 'custom_early_out_time',"00:00:00")
-                        elif att.shift == '2' or att.shift == '8 to 8':
+                        elif att.shift == '2' or att.shift == '8 to 8' or att.shift in ('3', '4', '5', '6'):
                             shift_time = frappe.get_value("Shift Type", {'name': att.shift}, ["end_time"])
                             shift_end_time = datetime.strptime(str(shift_time), '%H:%M:%S').time()
 
@@ -1594,7 +1594,7 @@ def mark_wh(from_date,to_date):
                                 else:
                                     frappe.db.set_value('Attendance', att.name, 'early_exit', 0)
                                     frappe.db.set_value('Attendance', att.name, 'custom_early_out_time',"00:00:00")
-                        elif att.shift == '2' or att.shift == '8 to 8':
+                        elif att.shift == '2' or att.shift == '8 to 8' or att.shift in ('3', '4', '5', '6'):
                             shift_time = frappe.get_value("Shift Type", {'name': att.shift}, ["end_time"])
                             shift_end_time = datetime.strptime(str(shift_time), '%H:%M:%S').time()
 
@@ -1943,7 +1943,7 @@ def mark_wh(from_date,to_date):
                                     else:
                                         frappe.db.set_value('Attendance', att.name, 'early_exit', 0)
                                         frappe.db.set_value('Attendance', att.name, 'custom_early_out_time',"00:00:00")
-                            elif att.shift == '2' or att.shift == '8 to 8':
+                            elif att.shift == '2' or att.shift == '8 to 8' or att.shift in ('3', '4', '5', '6'):
                                 shift_time = frappe.get_value("Shift Type", {'name': att.shift}, ["end_time"])
                                 shift_end_time = datetime.strptime(str(shift_time), '%H:%M:%S').time()
 
@@ -2023,7 +2023,7 @@ def mark_wh(from_date,to_date):
                                     else:
                                         frappe.db.set_value('Attendance', att.name, 'early_exit', 0)
                                         frappe.db.set_value('Attendance', att.name, 'custom_early_out_time',"00:00:00")
-                            elif att.shift == '2' or att.shift == '8 to 8':
+                            elif att.shift == '2' or att.shift == '8 to 8' or att.shift in ('3', '4', '5', '6'):
                                 shift_time = frappe.get_value("Shift Type", {'name': att.shift}, ["end_time"])
                                 shift_end_time = datetime.strptime(str(shift_time), '%H:%M:%S').time()
 
@@ -2998,7 +2998,7 @@ def mark_whs(from_date,to_date,employee):
                                 else:
                                     frappe.db.set_value('Attendance', att.name, 'early_exit', 0)
                                     frappe.db.set_value('Attendance', att.name, 'custom_early_out_time',"00:00:00")
-                        elif att.shift == '2' or att.shift == '8 to 8':
+                        elif att.shift == '2' or att.shift == '8 to 8' or att.shift in ('3', '4', '5', '6'):
                             shift_time = frappe.get_value("Shift Type", {'name': att.shift}, ["end_time"])
                             shift_end_time = datetime.strptime(str(shift_time), '%H:%M:%S').time()
 
@@ -3083,7 +3083,7 @@ def mark_whs(from_date,to_date,employee):
                                 else:
                                     frappe.db.set_value('Attendance', att.name, 'early_exit', 0)
                                     frappe.db.set_value('Attendance', att.name, 'custom_early_out_time',"00:00:00")
-                        elif att.shift == '2' or att.shift == '8 to 8':
+                        elif att.shift == '2' or att.shift == '8 to 8' or att.shift in ('3', '4', '5', '6'):
                             shift_time = frappe.get_value("Shift Type", {'name': att.shift}, ["end_time"])
                             shift_end_time = datetime.strptime(str(shift_time), '%H:%M:%S').time()
 
@@ -3432,7 +3432,7 @@ def mark_whs(from_date,to_date,employee):
                                 else:
                                     frappe.db.set_value('Attendance', att.name, 'early_exit', 0)
                                     frappe.db.set_value('Attendance', att.name, 'custom_early_out_time',"00:00:00")
-                        elif att.shift == '2' or att.shift == '8 to 8':
+                        elif att.shift == '2' or att.shift == '8 to 8' or att.shift in ('3', '4', '5', '6'):
                             shift_time = frappe.get_value("Shift Type", {'name': att.shift}, ["end_time"])
                             shift_end_time = datetime.strptime(str(shift_time), '%H:%M:%S').time()
 
@@ -3512,7 +3512,7 @@ def mark_whs(from_date,to_date,employee):
                                 else:
                                     frappe.db.set_value('Attendance', att.name, 'early_exit', 0)
                                     frappe.db.set_value('Attendance', att.name, 'custom_early_out_time',"00:00:00")
-                        elif att.shift == '2' or att.shift == '8 to 8':
+                        elif att.shift == '2' or att.shift == '8 to 8' or att.shift in ('3', '4', '5', '6'):
                             shift_time = frappe.get_value("Shift Type", {'name': att.shift}, ["end_time"])
                             shift_end_time = datetime.strptime(str(shift_time), '%H:%M:%S').time()
 
@@ -3867,7 +3867,7 @@ def mark_whs_regularize(from_date,to_date,employee):
                         else:
                             frappe.db.set_value('Attendance', att.name, 'early_exit', 0)
                             frappe.db.set_value('Attendance', att.name, 'custom_early_out_time',"00:00:00")
-                elif att.shift == '2' or att.shift == '8 to 8':
+                elif att.shift == '2' or att.shift == '8 to 8' or att.shift in ('3', '4', '5', '6'):
                     shift_time = frappe.get_value("Shift Type", {'name': att.shift}, ["end_time"])
                     shift_end_time = datetime.strptime(str(shift_time), '%H:%M:%S').time()
 
@@ -3947,7 +3947,7 @@ def mark_whs_regularize(from_date,to_date,employee):
                         else:
                             frappe.db.set_value('Attendance', att.name, 'early_exit', 0)
                             frappe.db.set_value('Attendance', att.name, 'custom_early_out_time',"00:00:00")
-                elif att.shift == '2' or att.shift == '8 to 8':
+                elif att.shift == '2' or att.shift == '8 to 8' or att.shift in ('3', '4', '5', '6'):
                     shift_time = frappe.get_value("Shift Type", {'name': att.shift}, ["end_time"])
                     shift_end_time = datetime.strptime(str(shift_time), '%H:%M:%S').time()
 
@@ -4687,7 +4687,7 @@ def mark_wh_without_employee(from_date,to_date):
                             else:
                                 frappe.db.set_value('Attendance', att.name, 'early_exit', 0)
                                 frappe.db.set_value('Attendance', att.name, 'custom_early_out_time',"00:00:00")
-                    elif att.shift == '2' or att.shift =='8 to 8':
+                    elif att.shift == '2' or att.shift =='8 to 8' or att.shift in ('3', '4', '5', '6'):
                         shift_time = frappe.get_value("Shift Type", {'name': att.shift}, ["end_time"])
                         shift_end_time = datetime.strptime(str(shift_time), '%H:%M:%S').time()
 
@@ -5068,7 +5068,7 @@ def mark_wh_without_employee(from_date,to_date):
                             else:
                                 frappe.db.set_value('Attendance', att.name, 'early_exit', 0)
                                 frappe.db.set_value('Attendance', att.name, 'custom_early_out_time',"00:00:00")
-                    elif att.shift == '2' or att.shift == '8 to 8':
+                    elif att.shift == '2' or att.shift == '8 to 8' or att.shift in ('3', '4', '5', '6'):
                         shift_time = frappe.get_value("Shift Type", {'name': att.shift}, ["end_time"])
                         shift_end_time = datetime.strptime(str(shift_time), '%H:%M:%S').time()
 
@@ -5148,7 +5148,7 @@ def mark_wh_without_employee(from_date,to_date):
                             else:
                                 frappe.db.set_value('Attendance', att.name, 'early_exit', 0)
                                 frappe.db.set_value('Attendance', att.name, 'custom_early_out_time',"00:00:00")
-                    elif att.shift == '2' or att.shift == '8 to 8':
+                    elif att.shift == '2' or att.shift == '8 to 8' or att.shift in ('3', '4', '5', '6'):
                         shift_time = frappe.get_value("Shift Type", {'name': att.shift}, ["end_time"])
                         shift_end_time = datetime.strptime(str(shift_time), '%H:%M:%S').time()
 
@@ -6045,7 +6045,7 @@ def mark_wh_regularize(name):
                         else:
                             frappe.db.set_value('Attendance', att.name, 'early_exit', 0)
                             frappe.db.set_value('Attendance', att.name, 'custom_early_out_time',"00:00:00")
-                elif att.shift == '2' or att.shift == '8 to 8':
+                elif att.shift == '2' or att.shift == '8 to 8' or att.shift in ('3', '4', '5', '6'):
                     shift_time = frappe.get_value("Shift Type", {'name': att.shift}, ["end_time"])
                     shift_end_time = datetime.strptime(str(shift_time), '%H:%M:%S').time()
 
@@ -6125,7 +6125,7 @@ def mark_wh_regularize(name):
                         else:
                             frappe.db.set_value('Attendance', att.name, 'early_exit', 0)
                             frappe.db.set_value('Attendance', att.name, 'custom_early_out_time',"00:00:00")
-                elif att.shift == '2' or att.shift == '8 to 8':
+                elif att.shift == '2' or att.shift == '8 to 8' or att.shift in ('3', '4', '5', '6'):
                     shift_time = frappe.get_value("Shift Type", {'name': att.shift}, ["end_time"])
                     shift_end_time = datetime.strptime(str(shift_time), '%H:%M:%S').time()
 

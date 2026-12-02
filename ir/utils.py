@@ -110,6 +110,15 @@ def compoff_for_ot(doc,method):
                         new_allocation.insert(ignore_permissions=True)
                     
 
+#Agencies permitted for the user via User Permissions (allow = Agency)
+def get_user_permitted_agencies(user=None):
+	from frappe.core.doctype.user_permission.user_permission import get_user_permissions
+	permissions = get_user_permissions(user or frappe.session.user)
+	return [
+		perm.doc for perm in permissions.get("Agency", [])
+		if not perm.get("applicable_for") or perm.get("applicable_for") == "Employee"
+	]
+
 # Manually update the status
 @frappe.whitelist()
 def attendance_correction():

@@ -36,6 +36,67 @@ def validate_bio_number(doc,method):
                 frappe.throw("Attendance Device ID already exists.")    
                 
 @frappe.whitelist()
+def calculate_salary_details(doc, method=None):
+    if doc.name in ("S1637", "S1638", "S1636"):
+        return
+
+    gross = frappe.utils.flt(doc.custom_gross)
+    if not gross:
+        return
+
+    category = doc.custom_employee_category
+
+    if category in ("Grey Collar", "White Collar"):
+        basic = gross * 0.7
+        doc.custom_basic = basic
+        hra = basic * 0.35
+        doc.custom_hra = hra
+
+        if gross < 20001:
+            doc.custom_conveyance = 600
+        elif gross < 35001:
+            doc.custom_conveyance = 800
+        else:
+            doc.custom_conveyance = 1600
+
+        tot = frappe.utils.flt(doc.custom_basic) + frappe.utils.flt(doc.custom_hra) + frappe.utils.flt(doc.custom_conveyance)
+        doc.custom_cca = gross - tot
+
+        if frappe.utils.flt(doc.custom_basic) < 25000:
+            doc.custom_pf = frappe.utils.flt(doc.custom_basic) * 0.13
+        else:
+            doc.custom_pf = 3250
+
+        if gross < 21000:
+            doc.custom_esi = gross * 0.0325
+        else:
+            doc.custom_esi = 0
+
+        doc.custom_bonus = frappe.utils.flt(doc.custom_basic) * 0.0833
+        doc.custom_gratuity = ((frappe.utils.flt(doc.custom_basic) / 26.0) * 15.0) / 12.0
+        doc.ctc = gross + frappe.utils.flt(doc.custom_pf) + frappe.utils.flt(doc.custom_esi) + frappe.utils.flt(doc.custom_gratuity) + frappe.utils.flt(doc.custom_bonus)
+
+    elif category == "Blue Collar":
+        basic = gross * 0.7
+        doc.custom_basic = basic
+        hra = gross * 0.30
+        doc.custom_hra = hra
+
+        if frappe.utils.flt(doc.custom_basic) < 25000:
+            doc.custom_pf = frappe.utils.flt(doc.custom_basic) * 0.13
+        else:
+            doc.custom_pf = 3250
+
+        if gross < 21000:
+            doc.custom_esi = gross * 0.0325
+        else:
+            doc.custom_esi = 0
+
+        doc.custom_bonus = frappe.utils.flt(doc.custom_basic) * 0.0833
+        doc.custom_gratuity = ((frappe.utils.flt(doc.custom_basic) / 26.0) * 15.0) / 12.0
+        doc.ctc = gross + frappe.utils.flt(doc.custom_pf) + frappe.utils.flt(doc.custom_esi) + frappe.utils.flt(doc.custom_gratuity) + frappe.utils.flt(doc.custom_bonus)
+
+@frappe.whitelist()
 def add_salary_history(doc, method):
 
     if doc.is_new():

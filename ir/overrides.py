@@ -68,7 +68,7 @@ class CustomSalarySlip(SalarySlip):
             FROM `tabAttendance`
             WHERE attendance_date BETWEEN %s AND %s
             AND docstatus !=2  AND employee = %s
-            AND status IN ('Present', 'Half Day')
+            AND status IN ('Present', 'Half Day', 'Holiday')
         """, (self.start_date, self.end_date, self.employee), as_dict=True)
         # Fetch attendance records
         attendance = frappe.db.sql("""
@@ -549,7 +549,7 @@ def set_payment_days(employee,from_date,to_date):
     count = 0
     attendance = frappe.get_all("Attendance",{"attendance_date":("between",(from_date,to_date)),"docstatus":1,"employee":employee},["status","leave_type"])
     for i in attendance:
-        if i.status == "Present":
+        if i.status in ["Present", "Holiday"]:
             count +=1
         elif i.status =="Half Day" and not i.leave_type:
             count +=0.5

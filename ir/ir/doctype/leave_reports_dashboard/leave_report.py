@@ -96,7 +96,8 @@ def build_xlsx_response(filename, from_date, to_date, employee):
 def get_leave_data(from_date, to_date, employee):
     
     employees = frappe.db.get_all('Employee', fields=['name', 'employee_name', 'designation', 'department', 'date_of_joining as doj'], 
-                                  filters={'status': 'Active',"custom_normal_employee":1})
+                                  filters={"custom_normal_employee":1},
+                                  or_filters=[{'status': 'Active'}, {'relieving_date': ('>=', from_date)}])
 
     leave_types = ["Casual Leave", "Sick Leave", "Earned Leave", "Leave Without Pay"]
 

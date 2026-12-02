@@ -12,7 +12,6 @@ frappe.query_reports["Leave Report"] = {
 			"get_query": function() {
                 return {
                     filters: {
-                        status: "Active",
 						employment_type: ["not in","Agency"]
                     }
                 };

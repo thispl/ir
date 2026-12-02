@@ -77,10 +77,8 @@ frappe.ui.form.on("Download Salary Slip", {
                                 encodeURIComponent(f_name) +
                                 "&trigger_print=1" +
                                 "&format=" +
-                                print_format +
-                                "&no_letterhead=0" +
-                                "&letterhead=" +
-                                encodeURIComponent
+                                encodeURIComponent(print_format) +
+                                "&no_letterhead=0"
                         )
                     );
                 }

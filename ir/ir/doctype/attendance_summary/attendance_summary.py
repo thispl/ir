@@ -5,6 +5,7 @@ import frappe
 from frappe.model.document import Document
 from frappe.utils import cstr, add_days, date_diff,format_datetime
 from datetime import date, timedelta, datetime, time
+from ir.utils import get_user_permitted_agencies
 
 
 class AttendanceSummary(Document):
@@ -13,6 +14,11 @@ class AttendanceSummary(Document):
 #Attendance summary showing HTML format
 @frappe.whitelist()
 def get_data_system(emp, from_date, to_date):
+    #If user has the Agency User role and agency permission, allow only employees of their permitted agencies
+    if "Agency User" in frappe.get_roles() and "System Manager" not in frappe.get_roles():
+        agencies = get_user_permitted_agencies()
+        if agencies and frappe.db.get_value("Employee", emp, "custom_agency_name") not in agencies:
+            return "<center><h2>Attendance Not Found</h2></center>"
     no_of_days = date_diff(add_days(to_date, 1), from_date)
     dates = [add_days(from_date, i) for i in range(no_of_days)]
 
